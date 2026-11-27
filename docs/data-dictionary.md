@@ -75,6 +75,10 @@
 | contractType | Contract type the excerpt applies to. | String | Yes | FK → ContractType.code. |
 | text | Text of the legal excerpt. | String | Yes | Cannot be empty. |
 | versionDate | Date of the excerpt version. | Date | Yes | YYYY-MM-DD format. |
+| diploma | Legal act the excerpt belongs to, shown with the legal reference. | String | Yes | 1 to 100 characters. |
+| artigo | Article number, shown with the legal reference. | String | Yes | Format "N.º" (e.g. "1038.º"); unique within the same diploma. |
+| epigrafe | Article heading, shown with the legal reference. | String | Yes | 1 to 150 characters; copied verbatim from the source. |
+| source | Source of the text, its consolidated version and the access date. | String | Yes | Cannot be empty; the access date uses the YYYY-MM-DD format. |
 
 ## Draft
 
