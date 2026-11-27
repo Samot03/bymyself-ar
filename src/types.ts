@@ -15,32 +15,46 @@ export type ScreenId =
 
 export type RiskLevel = 'vermelho' | 'amarelo' | 'verde' | 'sem_fundamento';
 
+/** Legal reference returned by the ByMyself API (RF06); always an article of data/base-legal.json. */
+export interface LegalReference {
+  id: string;
+  diploma: string;
+  artigo: string;
+  epigrafe: string;
+}
+
+/** One interview answer, already masked (RF16.2, DC-06), linked to its clause (DR-04). */
+export interface InterviewAnswer {
+  clausula: string;
+  pergunta: string;
+  resposta: string;
+  detectedDataTypes?: string[]; // NIF, IBAN, email
+}
+
+export interface BaseAnswer {
+  pergunta: string;
+  resposta: string;
+}
+
 export interface Clause {
   id: string;
   orderNumber: number;
   title: string;
-  userResponse: string;
+  userResponse: string; // answers the classification was based on, as one text (RF08)
+  baseAnswers?: BaseAnswer[]; // RF08
   riskLevel: RiskLevel;
   riskLabel: string;
   explanation: string;
-  legalReference: string;
+  legalReference: string; // reference as shown to the user
+  reference?: LegalReference | null; // RF06; null when sem_fundamento (DC-10)
+  reevaluationSuggestions?: string[]; // PRD 7: information the user could add (RF09.1)
   excluded: boolean; // "Não usar esta análise"
   reevaluated?: boolean;
   originalRiskLevel?: RiskLevel;
   reevaluationNote?: string;
+  reevaluationDate?: string;
 }
 
-export interface Question {
-  id: string;
-  number: number;
-  text: string;
-  helpExplanation: string;
-  helpExample: string;
-  quickOptions: string[];
-  clauseId: string;
-  clauseTitle: string;
-  demoScenarioAnswer: string;
-}
 
 export interface DraftFormat {
   type: 'email' | 'mensagem';
@@ -62,7 +76,7 @@ export interface ContractReport {
   createdAt: string;
   clauses: Clause[];
   draft?: GeneratedDraft;
-  userAnswersRecord: Record<string, string>;
+  answers: InterviewAnswer[];
 }
 
 export interface SensitiveDataCheckResult {

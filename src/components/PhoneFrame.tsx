@@ -5,22 +5,18 @@ import { ScreenId } from '../types';
 interface PhoneFrameProps {
   currentScreenId?: ScreenId;
   children: React.ReactNode;
-  onOpenTestCriteria: () => void;
-  onQuickDemo: () => void;
   isExpandedView: boolean;
   onToggleView: () => void;
 }
 
 export const PhoneFrame: React.FC<PhoneFrameProps> = ({
   children,
-  onOpenTestCriteria,
-  onQuickDemo,
   isExpandedView,
   onToggleView,
 }) => {
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col items-center justify-start p-2 sm:p-4 selection:bg-teal-500 selection:text-white font-sans">
-      {/* Top Testing & Demonstration Control Bar */}
+      {/* Top bar */}
       <header className="w-full max-w-4xl py-2.5 px-4 mb-3 bg-slate-800/80 border border-slate-700/80 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-3 shadow-lg">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-teal-500 text-slate-950 font-black text-xs flex items-center justify-center shadow-xs">
@@ -36,26 +32,8 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
           </div>
         </div>
 
-        {/* Action Controls for Assessors & Testers */}
+        {/* View controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            onClick={onOpenTestCriteria}
-            className="text-xs font-bold text-white bg-teal-600 hover:bg-teal-500 px-3 py-1.5 rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-          >
-            <CheckCircle className="w-3.5 h-3.5 text-teal-200" />
-            <span>Critérios CA01–CA07</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onQuickDemo}
-            className="text-xs font-semibold text-slate-200 hover:text-white bg-slate-700/80 hover:bg-slate-700 px-2.5 py-1.5 rounded-xl border border-slate-600 transition-colors flex items-center gap-1.5 cursor-pointer"
-            title="Preencher automaticamente o cenário de arrendamento do Tiago"
-          >
-            <span>⚡ Demo Tiago</span>
-          </button>
-
           <button
             type="button"
             onClick={onToggleView}
@@ -112,7 +90,7 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
 
       {/* Bottom Footer Note */}
       <footer className="mt-3 text-center text-[11px] text-slate-400">
-        ByMyself © 2026 · Projeto focado em jovens adultos (18–28 anos) · Base legal de demonstração
+        ByMyself © 2026 · Projeto focado em jovens adultos (18–28 anos) · Base legal: Código Civil e Código do Trabalho
       </footer>
     </div>
   );

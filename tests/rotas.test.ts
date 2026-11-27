@@ -104,9 +104,21 @@ describe('POST /api/relatorio (SRS 5.3)', () => {
     const t = app([
       {
         clausulas: [
-          { clausula: 'Caução', nivel: 'vermelho', explicacao: 'Três rendas é muito.', referenciaId: 'CC-1076' },
-          { clausula: 'Animais', nivel: 'amarelo', explicacao: 'Proibição total.', referenciaId: 'CC-9999' },
-          { clausula: 'Arrecadação', nivel: 'sem_fundamento', explicacao: 'Não coberto.', referenciaId: '' },
+          {
+            clausula: 'Caução',
+            nivel: 'vermelho',
+            explicacao: 'Três rendas é muito.',
+            referenciaId: 'CC-1076',
+            sugestoesReavaliacao: ['O senhorio aceitou baixar para 2 rendas'],
+          },
+          {
+            clausula: 'Animais',
+            nivel: 'amarelo',
+            explicacao: 'Proibição total.',
+            referenciaId: 'CC-9999',
+            sugestoesReavaliacao: ['O senhorio autorizou um gato'],
+          },
+          { clausula: 'Arrecadação', nivel: 'sem_fundamento', explicacao: 'Não coberto.', referenciaId: '', sugestoesReavaliacao: [] },
         ],
       },
     ]);
@@ -115,12 +127,62 @@ describe('POST /api/relatorio (SRS 5.3)', () => {
     const [caucao, animais, arrecadacao] = r.body.clausulas;
     expect(caucao).toMatchObject({ titulo: 'Caução', nivel: 'vermelho', referencia: { id: 'CC-1076', artigo: '1076.º' } });
     expect(caucao.respostasBase).toEqual(pedidoRelatorio.clausulas[0].respostas);
-    // hallucinated reference -> sem fundamento suficiente (RF07)
-    expect(animais).toMatchObject({ nivel: 'sem_fundamento', explicacao: EXPLICACAO_SEM_FUNDAMENTO, referencia: null });
+    expect(caucao.sugestoesReavaliacao).toEqual(['O senhorio aceitou baixar para 2 rendas']);
+    // hallucinated reference -> sem fundamento suficiente (RF07), and no suggestions
+    expect(animais).toMatchObject({
+      nivel: 'sem_fundamento',
+      explicacao: EXPLICACAO_SEM_FUNDAMENTO,
+      referencia: null,
+      sugestoesReavaliacao: [],
+    });
     expect(arrecadacao).toMatchObject({ nivel: 'sem_fundamento', explicacao: 'Não coberto.', referencia: null });
   });
+  it('re-evaluation suggestions: only for amarelo/vermelho, at most 3 (PRD 7, RF09.1)', async () => {
+    const cl = (nivel: string, sugestoesReavaliacao: string[]) => ({
+      clausula: 'Caução',
+      nivel,
+      explicacao: 'x',
+      referenciaId: 'CC-1076',
+      sugestoesReavaliacao,
+    });
+    const pedido = { tipoContrato: 'arrendamento', clausulas: [pedidoRelatorio.clausulas[0]] };
+    // a green clause never shows suggestions, even if the model sends some
+    let t = app([{ clausulas: [cl('verde', ['Algo'])] }]);
+    let r = await request(t.app).post(url).send(pedido);
+    expect(r.body.clausulas[0].sugestoesReavaliacao).toEqual([]);
+    // more than 3 suggestions is a format error: one retry, then the valid answer is used
+    t = app([{ clausulas: [cl('amarelo', ['a', 'b', 'c', 'd'])] }, { clausulas: [cl('amarelo', ['a', 'b', 'c'])] }]);
+    r = await request(t.app).post(url).send(pedido);
+    expect(r.body.clausulas[0].sugestoesReavaliacao).toEqual(['a', 'b', 'c']);
+    expect(t.pedidos).toHaveLength(2);
+    // a suggestion longer than 120 characters is also a format error
+    t = app([{ clausulas: [cl('vermelho', ['x'.repeat(121)])] }, { clausulas: [cl('vermelho', ['x'.repeat(121)])] }]);
+    r = await request(t.app).post(url).send(pedido);
+    expect(r.status).toBe(503);
+  });
+  it('replaces internal ids in the report explanation and suggestions', async () => {
+    const t = app([
+      {
+        clausulas: [
+          {
+            clausula: 'Caução',
+            nivel: 'vermelho',
+            explicacao: 'Segundo o artigo CC-1076, no máximo duas rendas.',
+            referenciaId: 'CC-1076',
+            sugestoesReavaliacao: ['O senhorio aceitou cumprir o CC-1076'],
+          },
+        ],
+      },
+    ]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', clausulas: [pedidoRelatorio.clausulas[0]] });
+    expect(r.body.clausulas[0].explicacao).toBe('Segundo o artigo 1076.º do Código Civil, no máximo duas rendas.');
+    expect(r.body.clausulas[0].sugestoesReavaliacao).toEqual(['O senhorio aceitou cumprir o artigo 1076.º do Código Civil']);
+    expect(r.body.clausulas[0].referencia.id).toBe('CC-1076'); // the id stays in the reference object
+  });
   it('retries once when the number of clauses differs, then 503', async () => {
-    const um = { clausulas: [{ clausula: 'Caução', nivel: 'verde', explicacao: 'x', referenciaId: 'CC-1076' }] };
+    const um = {
+      clausulas: [{ clausula: 'Caução', nivel: 'verde', explicacao: 'x', referenciaId: 'CC-1076', sugestoesReavaliacao: [] }],
+    };
     const t = app([um, um]);
     const r = await request(t.app).post(url).send(pedidoRelatorio);
     expect(r.status).toBe(503);
@@ -145,7 +207,7 @@ describe('POST /api/relatorio/reavaliar (SRS 5.4)', () => {
   const pedido = {
     tipoContrato: 'arrendamento',
     clausula: { titulo: 'Caução', nivel: 'vermelho', explicacao: 'Três rendas é muito.' },
-    respostaOriginal: '3 meses de renda',
+    respostasOriginais: [{ pergunta: 'Quanto de caução?', resposta: '3 meses de renda' }],
     informacaoAdicional: 'O senhorio aceitou 2 meses de renda',
   };
   it('returns the new classification of the clause (RF09.1)', async () => {
@@ -209,6 +271,20 @@ describe('POST /api/traducao (SRS 5.5)', () => {
     expect(t.pedidos[0].instrucaoSistema).toContain('Usa sem_fundamento apenas quando nenhum artigo da base legal trata o assunto');
     expect(t.pedidos[0].instrucaoSistema).toContain('usa amarelo, indica esse artigo em "referenciaId" e diz na "resolucao"');
   });
+  it('replaces internal ids in the explanation and the resolution with the readable reference', async () => {
+    const t = app([
+      {
+        nivel: 'amarelo',
+        explicacao: 'Segundo o artigo CT-112, 240 dias só para cargos de direção.',
+        resolucao: 'Confirma o teu cargo (CT-112).',
+        referenciaId: 'CT-112',
+      },
+    ]);
+    const r = await request(t.app).post(url).send(pedido);
+    expect(r.body.explicacao).toBe('Segundo o artigo 112.º do Código do Trabalho, 240 dias só para cargos de direção.');
+    expect(r.body.resolucao).toBe('Confirma o teu cargo (artigo 112.º do Código do Trabalho).');
+    expect(JSON.stringify(r.body.explicacao + r.body.resolucao)).not.toMatch(/C[CT]-\d/);
+  });
   it('an invalid level becomes sem_fundamento', async () => {
     const t = app([{ nivel: 'roxo', explicacao: 'x', resolucao: 'y', referenciaId: 'CT-112' }]);
     const r = await request(t.app).post(url).send(pedido);
@@ -236,6 +312,12 @@ describe('POST /api/minuta (SRS 5.6)', () => {
     expect(r.body).toEqual({ formato: 'email', assunto: 'Pedido de alteração da caução', corpo });
     expect(t.pedidos[0].conteudo).toContain('[CC-1076]');
     expect(t.pedidos[0].conteudo).not.toContain('[CC-1038]');
+  });
+  it('replaces internal ids in the draft body with the readable reference', async () => {
+    const t = app([{ assunto: '', corpo: 'Olá [nome], podemos rever a caução? Ver CC-1076. Obrigado.' }]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', formato: 'mensagem', clausulas: [clausula] });
+    expect(r.status).toBe(200);
+    expect(r.body.corpo).toBe('Olá [nome], podemos rever a caução? Ver artigo 1076.º do Código Civil. Obrigado.');
   });
   it('returns only the body for a message', async () => {
     const t = app([{ assunto: '', corpo }]);

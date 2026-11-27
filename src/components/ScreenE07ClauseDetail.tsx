@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertOctagon,
   AlertTriangle,
@@ -12,17 +12,25 @@ import {
   ToggleLeft,
   ToggleRight,
 } from 'lucide-react';
-import { Clause, RiskLevel } from '../types';
-import { reevaluateClause } from '../data/contractsData';
+import { Clause, ContractType, RiskLevel } from '../types';
+import { ErroApi, formatarReferencia, pedirReavaliacao, ROTULO_NIVEL } from '../api/client';
+import { checkAndMaskSensitiveData } from '../utils/maskSensitiveData';
+import { MaskedTextConfirmModal } from './MaskedTextConfirmModal';
+import { RequestErrorBox } from './RequestErrorBox';
+
+const MAX_CARATERES = 1000; // DC-05
 
 interface ScreenE07ClauseDetailProps {
   clause: Clause;
+  contractType: ContractType;
   onBack: () => void;
   onUpdateClause: (updated: Clause) => void;
 }
 
+// UC-004 FA1 (SRS 5.4): RF09.1 re-evaluation with masking and confirmation (RF16.2, RF16.3); RF09.2
 export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
   clause,
+  contractType,
   onBack,
   onUpdateClause,
 }) => {
@@ -30,34 +38,85 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
   const [additionalText, setAdditionalText] = useState('');
   const [isReevaluating, setIsReevaluating] = useState(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
+  const [inputError, setInputError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [lastInfo, setLastInfo] = useState<string | null>(null);
+  const [pendingMasked, setPendingMasked] = useState<{
+    original: string;
+    masked: string;
+    detectedTypes: string[];
+  } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Suggested contextual quick additions
-  const quickSuggestions: string[] = [];
-  if (clause.id === 'c1') {
-    quickSuggestions.push('O senhorio aceitou baixar a caução para 2 rendas');
-    quickSuggestions.push('Propus pagar 1 renda de adiantamento em vez de caução');
-  } else if (clause.id === 'c3') {
-    quickSuggestions.push('O senhorio esclareceu que só fico responsável por pequenas substituições de lâmpadas');
-    quickSuggestions.push('O senhorio aceitou assumir expressamente todas as obras estruturais');
-  } else if (clause.id === 'c2') {
-    quickSuggestions.push('Apresentei o registo e vacinação do animal e o senhorio autorizou por escrito');
-  } else if (clause.id === 'c5') {
-    quickSuggestions.push('O senhorio colocou a arrecadação identificada por escrito no contrato');
-  }
+  const counterpart = contractType === 'arrendamento' ? 'senhorio' : 'empregador';
 
-  const handleReevaluate = (text: string) => {
-    if (!text.trim()) return;
+  // PRD 7 "AI-suggested actions": suggestions from the report, only for amarelo and vermelho
+  const quickSuggestions =
+    currentClause.riskLevel === 'amarelo' || currentClause.riskLevel === 'vermelho'
+      ? currentClause.reevaluationSuggestions ?? []
+      : [];
 
+  const sendReevaluation = async (info: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setIsReevaluating(true);
-    setTimeout(() => {
-      const updated = reevaluateClause(currentClause, text.trim());
+    setRequestError(null);
+    setLastInfo(info);
+    try {
+      const r = await pedirReavaliacao(
+        {
+          tipoContrato: contractType,
+          clausula: { titulo: currentClause.title, nivel: currentClause.riskLevel, explicacao: currentClause.explanation },
+          respostasOriginais: currentClause.baseAnswers?.length
+            ? currentClause.baseAnswers
+            : [{ pergunta: currentClause.title, resposta: currentClause.userResponse }],
+          informacaoAdicional: info,
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      const updated: Clause = {
+        ...currentClause,
+        riskLevel: r.nivel,
+        riskLabel: ROTULO_NIVEL[r.nivel],
+        explanation: r.explicacao,
+        reference: r.referencia,
+        legalReference: formatarReferencia(r.referencia),
+        reevaluated: true,
+        originalRiskLevel: currentClause.originalRiskLevel ?? currentClause.riskLevel,
+        reevaluationNote: info,
+        reevaluationDate: new Date().toISOString(),
+      };
       setCurrentClause(updated);
-      onUpdateClause(updated);
-      setIsReevaluating(false);
+      onUpdateClause(updated); // RF09.1: replaces the previous result in the same report
       setAdditionalText('');
+      setLastInfo(null);
       setSuccessToast('Cláusula reavaliada com sucesso!');
       setTimeout(() => setSuccessToast(null), 3000);
-    }, 1200);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setRequestError(e instanceof ErroApi ? e.message : new ErroApi('interno').message);
+    } finally {
+      if (!controller.signal.aborted) setIsReevaluating(false);
+    }
+  };
+
+  const handleReevaluate = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (trimmed.length > MAX_CARATERES) {
+      setInputError(`O texto tem ${trimmed.length} carateres. O limite é ${MAX_CARATERES}.`);
+      return;
+    }
+    setInputError(null);
+    const check = checkAndMaskSensitiveData(trimmed);
+    if (check.hasSensitiveData) {
+      setPendingMasked({ original: trimmed, masked: check.maskedText, detectedTypes: check.detectedTypes });
+      return;
+    }
+    void sendReevaluation(trimmed);
   };
 
   const handleToggleExclude = () => {
@@ -159,7 +218,15 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-0.5">
               Com base no que disseste:
             </span>
-            <p className="italic text-slate-800">"{currentClause.userResponse}"</p>
+            {currentClause.baseAnswers?.length ? (
+              currentClause.baseAnswers.map((a, i) => (
+                <p key={i} className="italic text-slate-800">
+                  "{a.resposta}"
+                </p>
+              ))
+            ) : (
+              <p className="italic text-slate-800">"{currentClause.userResponse}"</p>
+            )}
             {currentClause.reevaluated && currentClause.reevaluationNote && (
               <div className="mt-2 pt-2 border-t border-slate-200">
                 <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wide block mb-0.5">
@@ -195,14 +262,14 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
           </div>
 
           <p className="text-xs text-slate-600 leading-relaxed">
-            Acrescenta novos factos ou esclarecimentos dados pelo senhorio. A IAG atualizará a classificação e fundamentação.
+            Acrescenta novos factos ou esclarecimentos dados pelo {counterpart}. A IAG atualizará a classificação e fundamentação.
           </p>
 
           {/* Quick suggestions */}
           {quickSuggestions.length > 0 && (
             <div className="space-y-1.5">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Sugestões rápidas para testar:
+                Sugestões de informação a acrescentar:
               </span>
               <div className="flex flex-col gap-1.5">
                 {quickSuggestions.map((sug, idx) => (
@@ -221,13 +288,22 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
             </div>
           )}
 
+          {/* Failure or timeout (RF15.2): the text typed is kept */}
+          {requestError && lastInfo && (
+            <RequestErrorBox message={requestError} onRetry={() => void sendReevaluation(lastInfo)} />
+          )}
+
+          {inputError && <p className="text-[11px] text-amber-800">{inputError}</p>}
+
           {/* Custom text reevaluation input */}
           <div className="space-y-2 pt-1">
             <textarea
               rows={2}
               value={additionalText}
               onChange={(e) => setAdditionalText(e.target.value)}
-              placeholder="Ou escreve aqui nova informação do senhorio..."
+              placeholder={`Ou escreve aqui nova informação do ${counterpart}...`}
+              maxLength={MAX_CARATERES}
+              aria-label="Nova informação para reavaliar"
               disabled={isReevaluating}
               className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
             />
@@ -288,6 +364,22 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
           Guardar e Voltar ao Relatório
         </button>
       </div>
+
+      {pendingMasked && (
+        <MaskedTextConfirmModal
+          maskedText={pendingMasked.masked}
+          detectedTypes={pendingMasked.detectedTypes}
+          onConfirm={() => {
+            const masked = pendingMasked.masked;
+            setPendingMasked(null);
+            void sendReevaluation(masked);
+          }}
+          onEdit={() => {
+            setAdditionalText(pendingMasked.original);
+            setPendingMasked(null);
+          }}
+        />
+      )}
     </div>
   );
 };

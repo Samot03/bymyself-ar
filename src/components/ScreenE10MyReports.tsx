@@ -111,10 +111,11 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                           {rep.title}
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-slate-500 font-mono">
                         {new Date(rep.createdAt).toLocaleDateString('pt-PT', {
                           day: '2-digit',
                           month: 'short',
+                          year: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}

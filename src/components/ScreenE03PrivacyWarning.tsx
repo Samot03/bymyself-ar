@@ -59,7 +59,7 @@ export const ScreenE03PrivacyWarning: React.FC<ScreenE03PrivacyWarningProps> = (
                 Filtro de segurança e mascaramento automático
               </p>
               <p className="text-[11px] text-teal-800/90 mt-0.5 leading-relaxed">
-                Se detetarmos acidentalmente algo com o formato de NIF (9 dígitos), IBAN português (PT50...) ou endereço de e-mail, o sistema substituirá os dígitos por <code className="bg-teal-200/60 px-1 rounded text-teal-950 font-bold">***</code> e pedirá confirmação antes do envio.
+                Se detetarmos acidentalmente algo com o formato de NIF (9 dígitos), IBAN ou endereço de e-mail, o sistema substituirá esses dados por <code className="bg-teal-200/60 px-1 rounded text-teal-950 font-bold">***</code> e pedirá confirmação antes do envio.
               </p>
             </div>
           </div>

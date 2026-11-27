@@ -18,6 +18,7 @@ import {
   pedidoRelatorio,
   pedidoTraducao,
   respostaIAPergunta,
+  substituirIdsInternos,
 } from '../server/validacao.ts';
 import { erroServico, geradorFalso } from './ajuda.ts';
 
@@ -69,6 +70,32 @@ describe('normalizarClassificacao (RF07, RNF06, DC-09, DC-10)', () => {
   it('sem_fundamento from the model keeps its explanation and drops any reference', () => {
     const c = normalizarClassificacao({ nivel: 'sem_fundamento', explicacao: 'Não coberto.', referenciaId: 'CC-1038' }, 'arrendamento');
     expect(c).toEqual({ nivel: 'sem_fundamento', explicacao: 'Não coberto.', referencia: null });
+  });
+});
+
+describe('Internal ids are replaced by the readable reference (RF05, RF06)', () => {
+  it.each([
+    ['Segundo o artigo CC-1076, só são permitidas duas rendas.', 'Segundo o artigo 1076.º do Código Civil, só são permitidas duas rendas.'],
+    ['Ver CT-112.', 'Ver artigo 112.º do Código do Trabalho.'],
+    ['Os artigos CC-1095 e CC-1096 tratam disto.', 'Os artigo 1095.º do Código Civil e artigo 1096.º do Código Civil tratam disto.'],
+    ['(cc-1038)', '(artigo 1038.º do Código Civil)'],
+    ['Segundo o artigo CC-9999, nada.', 'Segundo a base legal, nada.'],
+    ['Sem ids aqui, artigo 1076.º do Código Civil.', 'Sem ids aqui, artigo 1076.º do Código Civil.'],
+  ])('"%s"', (entrada, esperado) => {
+    expect(substituirIdsInternos(entrada)).toBe(esperado);
+  });
+  it('applies to the explanation of a classification, keeping the reference object', () => {
+    const c = normalizarClassificacao(
+      { nivel: 'vermelho', explicacao: 'O CC-1076 só permite duas rendas.', referenciaId: 'CC-1076' },
+      'arrendamento',
+    );
+    expect(c.explicacao).toBe('O artigo 1076.º do Código Civil só permite duas rendas.');
+    expect(c.referencia?.id).toBe('CC-1076');
+  });
+  it('applies to the draft before its checks, so citing CC-1076 counts as citing 1076.º (NFR-21)', () => {
+    const r = esquemaRespostaMinuta('email', ['1076.º']).safeParse({ assunto: 'Caução (CC-1076)', corpo: 'Olá, proponho rever a caução, ver CC-1076.' });
+    expect(r.success).toBe(true);
+    expect(r.data).toEqual({ assunto: 'Caução (artigo 1076.º do Código Civil)', corpo: 'Olá, proponho rever a caução, ver artigo 1076.º do Código Civil.' });
   });
 });
 

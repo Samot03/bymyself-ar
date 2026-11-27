@@ -38,6 +38,10 @@ export function referenciaValida(id: unknown, tipo: TipoContrato): boolean {
   return typeof id === 'string' && porId.get(id)?.contractType === tipo;
 }
 
+export function existeExcerto(id: string): boolean {
+  return porId.has(id);
+}
+
 export function obterReferencia(id: string): Referencia {
   const e = porId.get(id);
   if (!e) throw new Error(`Referência inexistente: ${id}`);

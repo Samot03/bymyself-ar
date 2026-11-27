@@ -3,14 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
-import { Clause, ContractReport, ContractType, ScreenId } from './types';
+import { useCallback, useEffect, useState } from 'react';
+import { Clause, ContractReport, ContractType, InterviewAnswer, ScreenId } from './types';
 import { getSavedReports, saveReport, deleteReport } from './utils/storage';
-import {
-  evaluateLeaseResponses,
-  evaluateWorkResponses,
-  generateDraftContent,
-} from './data/contractsData';
+import { generateDraftContent } from './data/contractsData';
+import { buildReport, newAuditId } from './utils/report';
+import type { ClausulaRelatorio } from './api/client';
 
 // Components
 import { PhoneFrame } from './components/PhoneFrame';
@@ -26,16 +24,15 @@ import { ScreenE09DraftEditor } from './components/ScreenE09DraftEditor';
 import { ScreenE10MyReports } from './components/ScreenE10MyReports';
 import { ScreenTranslateClause } from './components/ScreenTranslateClause';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
-import { TestCriteriaModal } from './components/TestCriteriaModal';
 
 export default function App() {
   // Navigation state
   const [currentScreen, setCurrentScreen] = useState<ScreenId>('E01');
   const [selectedContractType, setSelectedContractType] = useState<ContractType>('arrendamento');
 
-  // Active analysis data & Audit Unique Identifier
+  // Active audit (kept in memory only until the report is generated: RN07, DC-07)
   const [currentAuditId, setCurrentAuditId] = useState<string | null>(null);
-  const [interviewAnswers, setInterviewAnswers] = useState<Record<string, string>>({});
+  const [interviewAnswers, setInterviewAnswers] = useState<InterviewAnswer[]>([]);
   const [currentReport, setCurrentReport] = useState<ContractReport | null>(null);
   const [selectedClause, setSelectedClause] = useState<Clause | null>(null);
 
@@ -44,278 +41,164 @@ export default function App() {
 
   // Modals & Controls
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
-  const [isTestCriteriaOpen, setIsTestCriteriaOpen] = useState(false);
   const [isExpandedView, setIsExpandedView] = useState(false);
 
-  // Demo simulation flags
-  const [simulateFailureInInterview, setSimulateFailureInInterview] = useState(false);
-
-  // Load saved reports on mount
   useEffect(() => {
-    const list = getSavedReports();
-    setSavedReports(list);
+    setSavedReports(getSavedReports());
   }, []);
 
-  // Quick Demo: Preenche o cenário completo do Tiago (CA01)
-  const handleQuickDemoLease = () => {
-    const auditId = 'audit_demo_tiago';
-    const answers: Record<string, string> = {
-      q1_caucao: 'Pediram-me 3 rendas de caução',
-      q2_animais: 'Proibição total de qualquer animal',
-      q3_obras: 'Obras de conservação ficam todas a cargo do inquilino',
-      q4_pagamento: 'Renda paga até ao dia 8 de cada mês',
-      q5_arrecadacao: 'Uso de arrecadação "a combinar verbalmente"',
-    };
-
-    setSelectedContractType('arrendamento');
-    setInterviewAnswers(answers);
-    setCurrentAuditId(auditId);
-
-    const clauses = evaluateLeaseResponses(answers);
-    const newReport: ContractReport = {
-      id: auditId,
-      contractType: 'arrendamento',
-      title: 'Contrato de Arrendamento - Apartamento Tiago',
-      createdAt: new Date().toISOString(),
-      clauses,
-      userAnswersRecord: answers,
-    };
-
-    saveReport(newReport);
-    setCurrentReport(newReport);
-    setSavedReports(getSavedReports());
-    setCurrentScreen('E06');
-  };
-
-  // Triggers interview with NIF / Sensitive data test preset (CA05)
-  const handleTestMaskingShortcut = () => {
-    setSelectedContractType('arrendamento');
-    setCurrentScreen('E04');
-  };
-
-  // Triggers interview with Failure simulation enabled (CA06)
-  const handleTestFailureShortcut = () => {
-    setSelectedContractType('arrendamento');
-    setSimulateFailureInInterview(true);
-    setCurrentScreen('E04');
-  };
-
-  // Navigation handlers
   const handleStartNewAnalysis = () => {
     setCurrentAuditId(null);
-    setInterviewAnswers({});
+    setInterviewAnswers([]);
     setCurrentReport(null);
     setSelectedClause(null);
     setCurrentScreen('E02');
   };
 
+  // RF01, RN03: the contract type is chosen before anything else
   const handleSelectContractType = (type: ContractType) => {
     setSelectedContractType(type);
     setCurrentScreen('E03');
   };
 
   const handleProceedFromPrivacy = () => {
+    setCurrentAuditId(newAuditId());
+    setInterviewAnswers([]);
     setCurrentScreen('E04');
   };
 
-  // Interview completed -> Unique Audit Identifier created here
-  const handleInterviewCompleted = (answers: Record<string, string>) => {
-    // 1. Cada auditoria tem um identificador único, criado quando a entrevista termina
-    const uniqueAuditId = `audit_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    setCurrentAuditId(uniqueAuditId);
+  const handleInterviewCompleted = useCallback((answers: InterviewAnswer[]) => {
     setInterviewAnswers(answers);
     setCurrentScreen('E05');
-  };
+  }, []);
 
-  // Analyzing completed -> Generate report once
-  const handleAnalysisFinished = () => {
-    const auditId = currentAuditId || `audit_${Date.now()}`;
-
-    // 2. O relatório é guardado uma só vez, quando é gerado pela primeira vez
-    const existing = getSavedReports().find((r) => r.id === auditId);
-    if (existing) {
-      setCurrentReport(existing);
+  // RF13, DC-11: the report is saved once, when it is generated
+  const handleAnalysisFinished = useCallback(
+    (clauses: ClausulaRelatorio[]) => {
+      const report = buildReport(currentAuditId ?? newAuditId(), selectedContractType, interviewAnswers, clauses);
+      saveReport(report);
+      setCurrentReport(report);
+      setSavedReports(getSavedReports());
       setCurrentScreen('E06');
-      return;
-    }
+    },
+    [currentAuditId, selectedContractType, interviewAnswers],
+  );
 
-    const clauses =
-      selectedContractType === 'arrendamento'
-        ? evaluateLeaseResponses(interviewAnswers)
-        : evaluateWorkResponses(interviewAnswers);
-
-    const report: ContractReport = {
-      id: auditId,
-      contractType: selectedContractType,
-      title:
-        selectedContractType === 'arrendamento'
-          ? 'Contrato de Arrendamento Habitacional'
-          : 'Contrato Individual de Trabalho',
-      createdAt: new Date().toISOString(),
-      clauses,
-      userAnswersRecord: interviewAnswers,
-    };
-
-    // 4. Antes de guardar, verifica se já existe um relatório com esse identificador. Se existir, substitui-o.
-    saveReport(report);
-    setCurrentReport(report);
-    setSavedReports(getSavedReports());
-    setCurrentScreen('E06');
-  };
-
-  // Clause detail selection (E06 -> E07)
   const handleSelectClause = (clause: Clause) => {
     setSelectedClause(clause);
     setCurrentScreen('E07');
   };
 
-  // Update clause after reevaluation (RF09, CA04)
+  // RF09.1, RF09.2: the updated clause replaces the previous one in the same report
   const handleUpdateClause = (updatedClause: Clause) => {
     if (!currentReport) return;
-
-    const updatedClauses = currentReport.clauses.map((c) =>
-      c.id === updatedClause.id ? updatedClause : c
-    );
-
     const updatedReport: ContractReport = {
       ...currentReport,
-      clauses: updatedClauses,
+      clauses: currentReport.clauses.map((c) => (c.id === updatedClause.id ? updatedClause : c)),
     };
-
     saveReport(updatedReport);
     setCurrentReport(updatedReport);
     setSelectedClause(updatedClause);
     setSavedReports(getSavedReports());
   };
 
-  // Proceed to draft selection (E06 -> E08)
   const handleProceedToDraft = () => {
     if (!currentReport) return;
     setCurrentScreen('E08');
   };
 
-  // Generate Draft (E08 -> E09)
+  // E08/E09 still use the simulated draft until /api/minuta is connected (UC-006)
   const handleGenerateDraft = (format: 'email' | 'mensagem', selectedIds: string[]) => {
     if (!currentReport) return;
-
     const selectedClauses = currentReport.clauses.filter((c) => selectedIds.includes(c.id));
     const content = generateDraftContent(currentReport.contractType, selectedClauses, format);
-
     const updatedReport: ContractReport = {
       ...currentReport,
-      draft: {
-        format,
-        content,
-        selectedClauseIds: selectedIds,
-        createdAt: new Date().toISOString(),
-      },
+      draft: { format, content, selectedClauseIds: selectedIds, createdAt: new Date().toISOString() },
     };
-
     saveReport(updatedReport);
     setCurrentReport(updatedReport);
     setSavedReports(getSavedReports());
     setCurrentScreen('E09');
   };
 
-  // Save edited draft in E09
   const handleSaveEditedDraft = (newContent: string) => {
     if (!currentReport || !currentReport.draft) return;
-
     const updatedReport: ContractReport = {
       ...currentReport,
-      draft: {
-        ...currentReport.draft,
-        content: newContent,
-      },
+      draft: { ...currentReport.draft, content: newContent },
     };
-
     saveReport(updatedReport);
     setCurrentReport(updatedReport);
   };
 
-  // Open existing saved report (E10 -> E06)
   const handleOpenReport = (report: ContractReport) => {
     setCurrentReport(report);
     setSelectedContractType(report.contractType);
     setCurrentScreen('E06');
   };
 
-  // Delete report (E10)
   const handleDeleteReport = (id: string) => {
     deleteReport(id);
-    const updated = getSavedReports();
-    setSavedReports(updated);
-    if (currentReport?.id === id) {
-      setCurrentReport(null);
-    }
+    setSavedReports(getSavedReports());
+    if (currentReport?.id === id) setCurrentReport(null);
   };
 
-  // Exit interview halfway confirmation (RN07)
+  // FE4, RN07: leaving midway discards the state and saves nothing
   const handleConfirmExit = () => {
     setIsExitModalOpen(false);
     setCurrentAuditId(null);
-    setInterviewAnswers({});
+    setInterviewAnswers([]);
     setCurrentReport(null);
     setCurrentScreen('E01');
   };
+
+  const requestExit = useCallback(() => setIsExitModalOpen(true), []);
 
   return (
     <>
       <PhoneFrame
         currentScreenId={currentScreen}
-        onOpenTestCriteria={() => setIsTestCriteriaOpen(true)}
-        onQuickDemo={handleQuickDemoLease}
         isExpandedView={isExpandedView}
         onToggleView={() => setIsExpandedView((prev) => !prev)}
       >
-        {/* Screen E01: Início */}
         {currentScreen === 'E01' && (
           <ScreenE01Home
             savedCount={savedReports.length}
             onStartNew={handleStartNewAnalysis}
             onViewSaved={() => setCurrentScreen('E10')}
-            onQuickDemo={handleQuickDemoLease}
             onTranslateClause={() => setCurrentScreen('translate_clause')}
           />
         )}
 
-        {/* Traduzir uma cláusula */}
-        {currentScreen === 'translate_clause' && (
-          <ScreenTranslateClause onBack={() => setCurrentScreen('E01')} />
-        )}
+        {currentScreen === 'translate_clause' && <ScreenTranslateClause onBack={() => setCurrentScreen('E01')} />}
 
-        {/* Screen E02: Tipo de Contrato */}
         {currentScreen === 'E02' && (
-          <ScreenE02ContractType
-            onBack={() => setCurrentScreen('E01')}
-            onSelectType={handleSelectContractType}
-          />
+          <ScreenE02ContractType onBack={() => setCurrentScreen('E01')} onSelectType={handleSelectContractType} />
         )}
 
-        {/* Screen E03: Aviso de Privacidade */}
         {currentScreen === 'E03' && (
-          <ScreenE03PrivacyWarning
-            onBack={() => setCurrentScreen('E02')}
-            onProceed={handleProceedFromPrivacy}
-          />
+          <ScreenE03PrivacyWarning onBack={() => setCurrentScreen('E02')} onProceed={handleProceedFromPrivacy} />
         )}
 
-        {/* Screen E04: Entrevista Chat */}
         {currentScreen === 'E04' && (
           <ScreenE04InterviewChat
+            key={currentAuditId ?? 'entrevista'}
             contractType={selectedContractType}
             onComplete={handleInterviewCompleted}
-            onRequestExit={() => setIsExitModalOpen(true)}
-            initialSimulateFailure={simulateFailureInInterview}
+            onRequestExit={requestExit}
           />
         )}
 
-        {/* Screen E05: A analisar */}
         {currentScreen === 'E05' && (
-          <ScreenE05Analyzing onAnalysisComplete={handleAnalysisFinished} />
+          <ScreenE05Analyzing
+            contractType={selectedContractType}
+            answers={interviewAnswers}
+            onAnalysisComplete={handleAnalysisFinished}
+            onCancel={requestExit}
+          />
         )}
 
-        {/* Screen E06: Relatório de Risco */}
         {currentScreen === 'E06' && currentReport && (
           <ScreenE06RiskReport
             report={currentReport}
@@ -325,16 +208,15 @@ export default function App() {
           />
         )}
 
-        {/* Screen E07: Detalhe e Reavaliação de Cláusula */}
-        {currentScreen === 'E07' && selectedClause && (
+        {currentScreen === 'E07' && selectedClause && currentReport && (
           <ScreenE07ClauseDetail
             clause={selectedClause}
+            contractType={currentReport.contractType}
             onBack={() => setCurrentScreen('E06')}
             onUpdateClause={handleUpdateClause}
           />
         )}
 
-        {/* Screen E08: Seleção de Cláusulas e Formato */}
         {currentScreen === 'E08' && currentReport && (
           <ScreenE08DraftSelection
             report={currentReport}
@@ -343,7 +225,6 @@ export default function App() {
           />
         )}
 
-        {/* Screen E09: Minuta Editável */}
         {currentScreen === 'E09' && currentReport && (
           <ScreenE09DraftEditor
             report={currentReport}
@@ -353,7 +234,6 @@ export default function App() {
           />
         )}
 
-        {/* Screen E10: Os Meus Relatórios */}
         {currentScreen === 'E10' && (
           <ScreenE10MyReports
             reports={savedReports}
@@ -365,20 +245,11 @@ export default function App() {
         )}
       </PhoneFrame>
 
-      {/* Modal RN07: Confirmação de saída a meio da entrevista */}
+      {/* RN07: exit confirmation midway through the audit (E04, and "Cancelar" on E05) */}
       <ExitConfirmModal
         isOpen={isExitModalOpen}
         onConfirm={handleConfirmExit}
         onCancel={() => setIsExitModalOpen(false)}
-      />
-
-      {/* Modal CA01-CA07: Matriz interativa de critérios de aceitação */}
-      <TestCriteriaModal
-        isOpen={isTestCriteriaOpen}
-        onClose={() => setIsTestCriteriaOpen(false)}
-        onFillDemoLease={handleQuickDemoLease}
-        onTestMasking={handleTestMaskingShortcut}
-        onTestFailure={handleTestFailureShortcut}
       />
     </>
   );

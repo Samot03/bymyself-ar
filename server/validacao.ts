@@ -1,6 +1,13 @@
 // Validation of requests and of GenAI responses (NFR-07, SRS 4.2, 4.3).
 import { z } from 'zod';
-import { obterReferencia, referenciaValida, TIPOS_CONTRATO, type Referencia, type TipoContrato } from './baseLegal.ts';
+import {
+  existeExcerto,
+  obterReferencia,
+  referenciaValida,
+  TIPOS_CONTRATO,
+  type Referencia,
+  type TipoContrato,
+} from './baseLegal.ts';
 
 export const NIVEIS = ['verde', 'amarelo', 'vermelho', 'sem_fundamento'] as const; // RN06, DC-08
 export type Nivel = (typeof NIVEIS)[number];
@@ -56,7 +63,8 @@ export const pedidoRelatorio = z
 export const pedidoReavaliacao = z.object({
   tipoContrato,
   clausula: z.object({ titulo: nomeClausula, nivel, explicacao: textoGerado }),
-  respostaOriginal: textoUtilizador,
+  // the answers the clause was based on (RF08); a clause can rest on more than one answer
+  respostasOriginais: z.array(respostaEntrevista.omit({ clausula: true })).min(1).max(MAX_PERGUNTAS),
   informacaoAdicional: textoUtilizador,
 });
 
@@ -120,11 +128,45 @@ const classificacaoIA = z.object({
   referenciaId: z.string(),
 });
 
+export const MAX_SUGESTOES = 3;
+export const MAX_CARATERES_SUGESTAO = 120;
+
 export const respostaIAClassificacao = classificacaoIA;
 export const respostaIARelatorio = z.object({
-  clausulas: z.array(classificacaoIA.extend({ clausula: z.string() })),
+  clausulas: z.array(
+    classificacaoIA.extend({
+      clausula: z.string(),
+      // PRD 7 "AI-suggested actions": information the user could add when re-evaluating (RF09.1)
+      sugestoesReavaliacao: z.array(z.string().trim().min(1).max(MAX_CARATERES_SUGESTAO)).max(MAX_SUGESTOES),
+    }),
+  ),
 });
+
+/** Suggestions only make sense for amarelo and vermelho clauses; other levels get none. */
+export function sugestoesPara(nivelFinal: Nivel, sugestoes: string[]): string[] {
+  return nivelFinal === 'amarelo' || nivelFinal === 'vermelho'
+    ? sugestoes.map((s) => substituirIdsInternos(s.trim()))
+    : [];
+}
 export const respostaIATraducao = classificacaoIA.extend({ resolucao: z.string().trim().min(1) });
+
+const NOME_DIPLOMA: Record<string, string> = { CC: 'Código Civil', CT: 'Código do Trabalho' };
+
+/**
+ * RF05, RF06: internal ids (CC-1076, CT-112) are for "referenciaId" only. In texts for the user they are
+ * replaced by the readable reference, e.g. "artigo 1076.º do Código Civil". A preceding "artigo" is absorbed
+ * so it is not repeated. An id that is not in the legal base becomes "a base legal" (no invented article).
+ */
+export function substituirIdsInternos(texto: string): string {
+  return texto.replace(
+    /\b(os?\s+)?(?:artigos?\s+)?(CC|CT)-(\d+)\b/gi,
+    (_, artigoDefinido: string | undefined, prefixo: string, numero: string) => {
+      const id = `${prefixo.toUpperCase()}-${numero}`;
+      if (!existeExcerto(id)) return 'a base legal'; // "o artigo CC-9999" -> "a base legal"
+      return `${artigoDefinido ?? ''}artigo ${obterReferencia(id).artigo} do ${NOME_DIPLOMA[prefixo.toUpperCase()]}`;
+    },
+  );
+}
 
 export interface Classificacao {
   nivel: Nivel;
@@ -143,10 +185,14 @@ export function normalizarClassificacao(
 ): Classificacao {
   const nivelValido = NIVEIS_CLASSIFICADOS.includes(c.nivel);
   if (nivelValido && referenciaValida(c.referenciaId, tipo)) {
-    return { nivel: c.nivel as Nivel, explicacao: c.explicacao.trim(), referencia: obterReferencia(c.referenciaId) };
+    return {
+      nivel: c.nivel as Nivel,
+      explicacao: substituirIdsInternos(c.explicacao.trim()),
+      referencia: obterReferencia(c.referenciaId),
+    };
   }
   if (c.nivel === 'sem_fundamento') {
-    return { nivel: 'sem_fundamento', explicacao: c.explicacao.trim(), referencia: null };
+    return { nivel: 'sem_fundamento', explicacao: substituirIdsInternos(c.explicacao.trim()), referencia: null };
   }
   // invalid level or hallucinated reference: the model's explanation may rely on it, so it is not used
   return { nivel: 'sem_fundamento', explicacao: EXPLICACAO_SEM_FUNDAMENTO, referencia: null };
@@ -154,7 +200,11 @@ export function normalizarClassificacao(
 
 /** Draft checks (NFR-21, NFR-24, NFR-25, DC-14). Built per request because it depends on the selection. */
 export function esquemaRespostaMinuta(formato: 'email' | 'mensagem', artigosSelecionados: string[]) {
-  return z.object({ assunto: z.string(), corpo: z.string().trim().min(1) }).superRefine((r, ctx) => {
+  // ids are replaced before the checks, so "CC-1076" counts as citing "1076.º" (NFR-21)
+  return z.object({
+    assunto: z.string().transform(substituirIdsInternos),
+    corpo: z.string().trim().min(1).transform(substituirIdsInternos),
+  }).superRefine((r, ctx) => {
     if (r.corpo.length > LIMITES_MINUTA[formato])
       ctx.addIssue({ code: 'custom', message: `Corpo com mais de ${LIMITES_MINUTA[formato]} carateres` });
     if (formato === 'email' && (!r.assunto.trim() || r.assunto.trim().length > LIMITES_MINUTA.assunto))

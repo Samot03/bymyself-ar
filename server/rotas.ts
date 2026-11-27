@@ -24,6 +24,8 @@ import {
   respostaIAPergunta,
   respostaIARelatorio,
   respostaIATraducao,
+  substituirIdsInternos,
+  sugestoesPara,
 } from './validacao.ts';
 
 export const ERRO_PEDIDO = { erro: 'PEDIDO_INVALIDO', mensagem: 'O pedido não é válido.' };
@@ -81,11 +83,15 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
       });
       const r = await pedirJSON(gerador, { rota: 'relatorio', ...contextoRelatorio(tipoContrato, clausulas), esquema, timeoutMs });
       res.json({
-        clausulas: clausulas.map((c, i) => ({
-          titulo: c.clausula, // the title comes from the request, not from the model
-          ...normalizarClassificacao(r.clausulas[i], tipoContrato),
-          respostasBase: c.respostas, // RF08
-        })),
+        clausulas: clausulas.map((c, i) => {
+          const classificacao = normalizarClassificacao(r.clausulas[i], tipoContrato);
+          return {
+            titulo: c.clausula, // the title comes from the request, not from the model
+            ...classificacao,
+            respostasBase: c.respostas, // RF08
+            sugestoesReavaliacao: sugestoesPara(classificacao.nivel, r.clausulas[i].sugestoesReavaliacao),
+          };
+        }),
       });
     }),
   );
@@ -96,10 +102,10 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
     assincrono(async (req, res) => {
       const p = lerPedido(pedidoReavaliacao, req.body);
       if (!p.ok) return res.status(400).json(ERRO_PEDIDO);
-      const { tipoContrato, clausula, respostaOriginal, informacaoAdicional } = p.dados;
+      const { tipoContrato, clausula, respostasOriginais, informacaoAdicional } = p.dados;
       const r = await pedirJSON(gerador, {
         rota: 'relatorio/reavaliar',
-        ...contextoReavaliacao(tipoContrato, { clausula, respostaOriginal, informacaoAdicional }),
+        ...contextoReavaliacao(tipoContrato, { clausula, respostasOriginais, informacaoAdicional }),
         esquema: respostaIAClassificacao,
         timeoutMs,
       });
@@ -120,7 +126,7 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
         esquema: respostaIATraducao,
         timeoutMs,
       });
-      res.json({ ...normalizarClassificacao(r, tipoContrato), resolucao: r.resolucao.trim() });
+      res.json({ ...normalizarClassificacao(r, tipoContrato), resolucao: substituirIdsInternos(r.resolucao.trim()) });
     }),
   );
 

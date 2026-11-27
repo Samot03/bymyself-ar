@@ -38,7 +38,7 @@ export const ScreenE02ContractType: React.FC<ScreenE02ContractTypeProps> = ({
             Que tipo de contrato queres analisar?
           </h2>
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-            A entrevista e a base legal de demonstração adaptam-se especificamente ao tipo de contrato escolhido.
+            A entrevista e a base legal adaptam-se especificamente ao tipo de contrato escolhido.
           </p>
         </div>
 
@@ -68,12 +68,9 @@ export const ScreenE02ContractType: React.FC<ScreenE02ContractTypeProps> = ({
                 <span className="text-sm font-bold text-slate-900">
                   Arrendamento de Habitação
                 </span>
-                <span className="text-[10px] font-semibold text-teal-800 bg-teal-100/80 px-2 py-0.5 rounded-full">
-                  Fluxo Principal
-                </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Analisa caução, animais de estimação, obras de conservação, data de pagamento e anexos.
+                Analisa renda e atualização, caução e antecipação de rendas, encargos e despesas, obras, duração, renovação e denúncia.
               </p>
             </div>
           </button>
@@ -102,12 +99,9 @@ export const ScreenE02ContractType: React.FC<ScreenE02ContractTypeProps> = ({
                 <span className="text-sm font-bold text-slate-900">
                   Contrato de Trabalho
                 </span>
-                <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
-                  Demonstração curta
-                </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Verifica período experimental, isenção de horário e pactos de não-concorrência.
+                Verifica período experimental, contrato a termo, tempo de trabalho, férias, subsídios de férias e de Natal, pacto de não concorrência e denúncia.
               </p>
             </div>
           </button>
@@ -117,7 +111,7 @@ export const ScreenE02ContractType: React.FC<ScreenE02ContractTypeProps> = ({
         <div className="mt-5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-2">
           <Info className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Não é possível avançar sem selecionar uma opção. O fluxo completo da persona (Tiago) é o de Arrendamento.
+            Não é possível avançar sem selecionar uma opção.
           </p>
         </div>
       </div>

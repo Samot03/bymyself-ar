@@ -99,6 +99,7 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
           <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <p className="text-xs font-medium text-amber-900 leading-snug">
             <strong>Aviso legal:</strong> Este relatório é informativo e não substitui aconselhamento jurídico.
+            <span className="block mt-1">Conteúdo gerado por inteligência artificial.</span>
           </p>
         </div>
 
@@ -153,6 +154,14 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
               <div
                 key={clause.id}
                 onClick={() => onSelectClauseForDetail(clause)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectClauseForDetail(clause);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
                 className={`bg-white rounded-2xl border p-4 transition-all shadow-xs hover:border-teal-400 cursor-pointer ${
                   isExcluded
                     ? 'opacity-50 border-slate-200 bg-slate-50/70'
@@ -196,9 +205,15 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     Com base no que disseste:
                   </p>
-                  <p className="italic text-slate-800 mt-0.5">
-                    "{clause.userResponse}"
-                  </p>
+                  {clause.baseAnswers?.length ? (
+                    clause.baseAnswers.map((a, i) => (
+                      <p key={i} className="italic text-slate-800 mt-0.5">
+                        "{a.resposta}"
+                      </p>
+                    ))
+                  ) : (
+                    <p className="italic text-slate-800 mt-0.5">"{clause.userResponse}"</p>
+                  )}
                   {clause.reevaluated && clause.reevaluationNote && (
                     <div className="mt-2 pt-2 border-t border-slate-200">
                       <p className="text-[10px] font-bold text-teal-800 uppercase tracking-wide">

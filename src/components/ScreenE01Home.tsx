@@ -1,11 +1,10 @@
 import React from 'react';
-import { ArrowRight, FileCheck2, FolderHeart, Languages, Sparkles, Shield, UserCheck } from 'lucide-react';
+import { ArrowRight, FileCheck2, FolderHeart, Languages, Sparkles, Shield } from 'lucide-react';
 
 interface ScreenE01HomeProps {
   savedCount: number;
   onStartNew: () => void;
   onViewSaved: () => void;
-  onQuickDemo: () => void;
   onTranslateClause: () => void;
 }
 
@@ -13,7 +12,6 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
   savedCount,
   onStartNew,
   onViewSaved,
-  onQuickDemo,
   onTranslateClause,
 }) => {
   return (
@@ -60,19 +58,6 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
             </p>
           </div>
         </div>
-
-        {/* Persona context card */}
-        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs shrink-0">
-              <UserCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-slate-800">Cenário predefinido: Tiago, 23 anos</p>
-              <p className="text-[11px] text-slate-500">Vai arrendar o primeiro apartamento e recebeu uma minuta com 5 cláusulas.</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Action Buttons */}
@@ -108,15 +93,6 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
               {savedCount}
             </span>
           )}
-        </button>
-
-        {/* Quick demo shortcut */}
-        <button
-          type="button"
-          onClick={onQuickDemo}
-          className="w-full text-center py-2 text-[11px] text-teal-800 font-medium hover:underline flex items-center justify-center gap-1 cursor-pointer"
-        >
-          ⚡ Demonstração rápida: carregar cenário de arrendamento
         </button>
       </div>
     </div>

@@ -1,18 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  AlertCircle,
-  Bug,
-  HelpCircle,
-  Send,
-  ShieldAlert,
-  Sparkles,
-  X,
-  Check,
-  RefreshCw,
-} from 'lucide-react';
-import { ContractType, Question } from '../types';
-import { LEASE_QUESTIONS, WORK_QUESTIONS } from '../data/contractsData';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AlertCircle, HelpCircle, Send, Sparkles, X } from 'lucide-react';
+import { ContractType, InterviewAnswer } from '../types';
+import { ErroApi, pedirPergunta, type RespostaPergunta } from '../api/client';
 import { checkAndMaskSensitiveData } from '../utils/maskSensitiveData';
+import { MaskedTextConfirmModal } from './MaskedTextConfirmModal';
+import { RequestErrorBox } from './RequestErrorBox';
+
+export const MAX_PERGUNTAS = 12; // RNF08, NFR-06
+export const MAX_CARATERES_RESPOSTA = 1000; // RF03.1, DC-05
+
+type PerguntaAtual = Extract<RespostaPergunta, { informacaoSuficiente: false }>;
 
 interface ChatMessage {
   id: string;
@@ -23,190 +20,131 @@ interface ChatMessage {
 
 interface ScreenE04InterviewChatProps {
   contractType: ContractType;
-  onComplete: (answers: Record<string, string>) => void;
+  onComplete: (answers: InterviewAnswer[]) => void;
   onRequestExit: () => void;
-  initialSimulateFailure?: boolean;
 }
 
+// UC-003 (SRS 5.1, 5.2): RF02, RF03.1, RF03.2, RF15.1, RF15.2, RF16.2, RF16.3
 export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
   contractType,
   onComplete,
   onRequestExit,
-  initialSimulateFailure = false,
 }) => {
-  const questions: Question[] = contractType === 'arrendamento' ? LEASE_QUESTIONS : WORK_QUESTIONS;
-  const totalQuestions = questions.length;
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<InterviewAnswer[]>([]);
+  const [question, setQuestion] = useState<PerguntaAtual | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Help modal for "Não percebi" (RF03)
   const [showHelp, setShowHelp] = useState(false);
-
-  // Sensitive data confirmation modal (RF16, CA05)
-  const [pendingMaskedSubmission, setPendingMaskedSubmission] = useState<{
+  const [pendingMasked, setPendingMasked] = useState<{
     original: string;
     masked: string;
     detectedTypes: string[];
   } | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'msg_welcome',
+      sender: 'ai',
+      text: `Olá! Sou o assistente ByMyself. Vou guiar-te passo a passo pelo teu contrato de ${
+        contractType === 'arrendamento' ? 'arrendamento' : 'trabalho'
+      }. Lembra-te: podes responder por palavras tuas ou escolher as opções rápidas.`,
+    },
+  ]);
 
-  // IAG typing simulation (RF15)
-  const [isAiThinking, setIsAiThinking] = useState(false);
-
-  // Failure simulation (RF15, CA06)
-  const [simulateFailureNext, setSimulateFailureNext] = useState(initialSimulateFailure);
-  const [hasFailed, setHasFailed] = useState(false);
-
-  // Chat message history
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const chatBottomRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const startedRef = useRef(false);
+  const questionNumber = answers.length + 1;
 
-  const currentQuestion = questions[currentIndex];
-
-  // Auto-scroll chat to bottom
   useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isAiThinking, hasFailed]);
+    chatBottomRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+  }, [messages, isLoading, requestError]);
 
-  // Initial greeting and first question
+  // Asks the API for the next question, based on all previous (masked) answers (RF02).
+  const requestQuestion = useCallback(
+    async (current: InterviewAnswer[]) => {
+      if (current.length >= MAX_PERGUNTAS) {
+        onComplete(current);
+        return;
+      }
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setIsLoading(true);
+      setRequestError(null);
+      try {
+        const r = await pedirPergunta(contractType, current, controller.signal);
+        if (controller.signal.aborted) return;
+        if (r.informacaoSuficiente) {
+          onComplete(current);
+          return;
+        }
+        setQuestion(r);
+        setMessages((prev) => [
+          ...prev,
+          { id: `msg_q_${current.length + 1}`, sender: 'ai', text: r.pergunta, questionNumber: current.length + 1 },
+        ]);
+      } catch (e) {
+        if (controller.signal.aborted) return;
+        // RF15.2: the answers stay in state; "Tentar novamente" repeats the same request
+        setRequestError(e instanceof ErroApi ? e.message : new ErroApi('interno').message);
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    },
+    [contractType, onComplete],
+  );
+
   useEffect(() => {
-    const firstQ = questions[0];
-    setMessages([
-      {
-        id: 'msg_welcome',
-        sender: 'ai',
-        text: `Olá! Sou o assistente ByMyself. Vou guiar-te passo a passo pelo teu contrato de ${
-          contractType === 'arrendamento' ? 'arrendamento' : 'trabalho'
-        }. Lembra-te: podes responder por palavras tuas ou escolher as opções rápidas.`,
-      },
-      {
-        id: `msg_q_${firstQ.id}`,
-        sender: 'ai',
-        text: firstQ.text,
-        questionNumber: 1,
-      },
-    ]);
-  }, [contractType]);
+    if (!startedRef.current) {
+      startedRef.current = true;
+      void requestQuestion([]);
+    }
+  }, [requestQuestion]);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
-  // Submits an answer after validation & privacy check
+  const sendAnswer = (finalText: string, detectedTypes: string[]) => {
+    if (!question) return;
+    const answer: InterviewAnswer = {
+      clausula: question.clausula,
+      pergunta: question.pergunta,
+      resposta: finalText,
+      ...(detectedTypes.length ? { detectedDataTypes: detectedTypes } : {}),
+    };
+    const updated = [...answers, answer];
+    setAnswers(updated);
+    setMessages((prev) => [...prev, { id: `user_${updated.length}`, sender: 'user', text: finalText }]);
+    setInputText('');
+    setQuestion(null);
+    void requestQuestion(updated);
+  };
+
   const submitAnswer = (textToSubmit: string) => {
     const trimmed = textToSubmit.trim();
-
-    // CA07: Validação de resposta vazia
     if (!trimmed) {
       setErrorMessage('Por favor escreve ou seleciona uma resposta antes de continuar.');
       return;
     }
+    if (trimmed.length > MAX_CARATERES_RESPOSTA) {
+      setErrorMessage(`A resposta tem ${trimmed.length} carateres. O limite é ${MAX_CARATERES_RESPOSTA}.`);
+      return;
+    }
     setErrorMessage(null);
-
-    // RF16 / CA05: Verificação de dados sensíveis (NIF, IBAN, email)
+    // RF16.2 / RF16.3: mask on the device and ask for confirmation before sending
     const check = checkAndMaskSensitiveData(trimmed);
     if (check.hasSensitiveData) {
-      setPendingMaskedSubmission({
-        original: trimmed,
-        masked: check.maskedText,
-        detectedTypes: check.detectedTypes,
-      });
+      setPendingMasked({ original: trimmed, masked: check.maskedText, detectedTypes: check.detectedTypes });
       return;
     }
-
-    processValidAnswer(trimmed);
+    sendAnswer(trimmed, []);
   };
 
-  const processValidAnswer = (finalText: string) => {
-    // Add user message to chat
-    const userMsgId = `user_${Date.now()}`;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: userMsgId,
-        sender: 'user',
-        text: finalText,
-      },
-    ]);
-
-    const updatedAnswers = {
-      ...answers,
-      [currentQuestion.id]: finalText,
-    };
-    setAnswers(updatedAnswers);
-    setInputText('');
-
-    // Check for failure simulation (RF15, CA06)
-    if (simulateFailureNext) {
-      setIsAiThinking(true);
-      setTimeout(() => {
-        setIsAiThinking(false);
-        setHasFailed(true);
-      }, 1200);
-      return;
-    }
-
-    // Normal AI simulation progression
-    setIsAiThinking(true);
-    setTimeout(() => {
-      setIsAiThinking(false);
-
-      if (currentIndex + 1 < totalQuestions) {
-        const nextQ = questions[currentIndex + 1];
-        setCurrentIndex(currentIndex + 1);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `msg_ack_${Date.now()}`,
-            sender: 'ai',
-            text: 'Compreendido. Vamos à pergunta seguinte:',
-          },
-          {
-            id: `msg_q_${nextQ.id}`,
-            sender: 'ai',
-            text: nextQ.text,
-            questionNumber: currentIndex + 2,
-          },
-        ]);
-      } else {
-        // Complete interview
-        onComplete(updatedAnswers);
-      }
-    }, 1200);
-  };
-
-  // Retry after failure (CA06)
-  const handleRetryAfterFailure = () => {
-    setHasFailed(false);
-    setSimulateFailureNext(false);
-    setIsAiThinking(true);
-
-    setTimeout(() => {
-      setIsAiThinking(false);
-      if (currentIndex + 1 < totalQuestions) {
-        const nextQ = questions[currentIndex + 1];
-        setCurrentIndex(currentIndex + 1);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `msg_ack_recovered_${Date.now()}`,
-            sender: 'ai',
-            text: 'Ligação restabelecida com sucesso! Vamos prosseguir com a entrevista:',
-          },
-          {
-            id: `msg_q_${nextQ.id}`,
-            sender: 'ai',
-            text: nextQ.text,
-            questionNumber: currentIndex + 2,
-          },
-        ]);
-      } else {
-        onComplete(answers);
-      }
-    }, 1000);
-  };
+  const canAnswer = !!question && !isLoading && !requestError;
 
   return (
     <div className="flex flex-col h-full bg-slate-50 relative">
-      {/* Top Bar with Progress (RF02) & Screen Code */}
+      {/* Top Bar with Progress (RF02, RF15.1) */}
       <div className="p-3 bg-white border-b border-slate-200 shrink-0 shadow-xs z-10">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -219,39 +157,28 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             </button>
             <span className="text-slate-300">|</span>
             <span className="text-xs font-bold text-teal-800">
-              Pergunta {currentIndex + 1} de {totalQuestions}
+              Pergunta {Math.min(questionNumber, MAX_PERGUNTAS)} de {MAX_PERGUNTAS}
             </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            {/* Simulation Failure demo button (RF15, CA06) */}
-            <button
-              type="button"
-              onClick={() => setSimulateFailureNext((prev) => !prev)}
-              title="Ativar/desativar teste de falha"
-              className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-colors flex items-center gap-1 cursor-pointer ${
-                simulateFailureNext
-                  ? 'bg-rose-100 border-rose-300 text-rose-800'
-                  : 'bg-slate-100 border-slate-200 text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Bug className="w-3 h-3" />
-              <span>Simular falha {simulateFailureNext ? '(Ativo)' : ''}</span>
-            </button>
           </div>
         </div>
 
-        {/* Visual Progress Bar */}
-        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+        <div
+          className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden"
+          role="progressbar"
+          aria-label="Progresso da entrevista"
+          aria-valuemin={0}
+          aria-valuemax={MAX_PERGUNTAS}
+          aria-valuenow={answers.length}
+        >
           <div
             className="bg-teal-600 h-full rounded-full transition-all duration-300"
-            style={{ width: `${((currentIndex + 1) / totalQuestions) * 100}%` }}
+            style={{ width: `${(Math.min(questionNumber, MAX_PERGUNTAS) / MAX_PERGUNTAS) * 100}%` }}
           />
         </div>
       </div>
 
       {/* Chat Messages Flow */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
         {messages.map((msg) => {
           if (msg.sender === 'user') {
             return (
@@ -269,12 +196,10 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
                 <div className="w-4 h-4 rounded-full bg-teal-600 text-white flex items-center justify-center text-[9px] font-bold">
                   BM
                 </div>
-                <span className="text-[10px] font-semibold text-slate-500">
-                  Assistente ByMyself
-                </span>
+                <span className="text-[10px] font-semibold text-slate-500">Assistente ByMyself</span>
                 {msg.questionNumber && (
                   <span className="text-[10px] text-teal-700 font-bold bg-teal-50 px-1.5 rounded border border-teal-200">
-                    {msg.questionNumber}/{totalQuestions}
+                    {msg.questionNumber}/{MAX_PERGUNTAS}
                   </span>
                 )}
               </div>
@@ -282,8 +207,8 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
               <div className="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-3.5 shadow-xs text-xs text-slate-800 leading-relaxed space-y-2">
                 <p>{msg.text}</p>
 
-                {/* If this is the current active question, show "Não percebi" button (RF03) */}
-                {msg.questionNumber === currentIndex + 1 && !hasFailed && (
+                {/* "Não percebi" on the active question (RF03.2) */}
+                {msg.questionNumber === questionNumber && canAnswer && (
                   <div className="pt-1 flex items-center gap-2">
                     <button
                       type="button"
@@ -293,9 +218,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
                       <HelpCircle className="w-3.5 h-3.5" />
                       <span>Não percebi</span>
                     </button>
-                    <span className="text-[10px] text-slate-400">
-                      Explicação simples e exemplo
-                    </span>
+                    <span className="text-[10px] text-slate-400">Explicação simples e exemplo</span>
                   </div>
                 )}
               </div>
@@ -303,48 +226,26 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
           );
         })}
 
-        {/* AI Typing Simulator Indicator */}
-        {isAiThinking && (
-          <div className="flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-2xl border border-slate-200 max-w-[70%] animate-pulse">
+        {/* Progress indicator while the API answers (RF15.1) */}
+        {isLoading && (
+          <div
+            role="status"
+            className="flex items-center gap-2 text-xs text-slate-500 bg-white p-3 rounded-2xl border border-slate-200 max-w-[70%] animate-pulse"
+          >
             <Sparkles className="w-3.5 h-3.5 text-teal-600 animate-spin" />
             <span>A analisar resposta com base legal…</span>
           </div>
         )}
 
-        {/* Simulated Failure State (RF15, CA06) */}
-        {hasFailed && (
-          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl animate-in zoom-in-95">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="text-xs font-bold text-rose-900">
-                  Falha de comunicação temporária (Demonstração)
-                </p>
-                <p className="text-[11px] text-rose-700 mt-0.5 leading-relaxed">
-                  Não foi possível processar a última resposta. As tuas respostas anteriores estão seguras e preservadas.
-                </p>
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleRetryAfterFailure}
-                    className="py-1.5 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Tentar novamente</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Failure or timeout (RF15.2) */}
+        {requestError && <RequestErrorBox message={requestError} onRetry={() => void requestQuestion(answers)} />}
 
         <div ref={chatBottomRef} />
       </div>
 
-      {/* Input area & Quick options (RF03) */}
-      {!hasFailed && (
+      {/* Input area & Quick options (RF03.1) */}
+      {!requestError && (
         <div className="p-3 bg-white border-t border-slate-200 shrink-0">
-          {/* Empty response error message (CA07) */}
           {errorMessage && (
             <div className="mb-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-center gap-1.5 animate-in fade-in">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -352,14 +253,13 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             </div>
           )}
 
-          {/* Quick options for the active question */}
-          {currentQuestion && !isAiThinking && (
+          {canAnswer && question.respostasRapidas.length > 0 && (
             <div className="mb-2.5">
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
                 Respostas rápidas (ou escreve abaixo):
               </span>
               <div className="flex flex-wrap gap-1.5">
-                {currentQuestion.quickOptions.map((opt, i) => (
+                {question.respostasRapidas.map((opt, i) => (
                   <button
                     key={i}
                     type="button"
@@ -373,7 +273,6 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             </div>
           )}
 
-          {/* Free text input form */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -384,38 +283,44 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             <input
               type="text"
               value={inputText}
+              maxLength={MAX_CARATERES_RESPOSTA}
+              aria-label="A tua resposta"
               onChange={(e) => {
                 setInputText(e.target.value);
                 if (errorMessage) setErrorMessage(null);
               }}
-              disabled={isAiThinking}
+              disabled={!canAnswer}
               placeholder="Escreve por palavras tuas..."
               className="flex-1 min-h-[42px] px-3.5 bg-slate-100 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 border border-transparent focus:border-teal-600"
             />
             <button
               type="submit"
-              disabled={isAiThinking}
+              disabled={!canAnswer}
               className="w-10 h-10 rounded-xl bg-teal-700 hover:bg-teal-800 text-white flex items-center justify-center shrink-0 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
               aria-label="Enviar resposta"
             >
               <Send className="w-4 h-4" />
             </button>
           </form>
+          <p className="text-[10px] text-slate-400 text-right mt-1">
+            {inputText.length}/{MAX_CARATERES_RESPOSTA} carateres
+          </p>
         </div>
       )}
 
-      {/* Modal: "Não percebi" (RF03) */}
-      {showHelp && currentQuestion && (
+      {/* "Não percebi": explanation and example from the API (RF03.2) */}
+      {showHelp && question && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200">
+          <div role="dialog" aria-modal="true" aria-label="Explicação da pergunta" className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5 text-teal-800 font-bold text-xs">
                 <HelpCircle className="w-4 h-4 text-teal-600" />
-                <span>Explicação da Pergunta {currentIndex + 1}</span>
+                <span>Explicação da Pergunta {questionNumber}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowHelp(false)}
+                aria-label="Fechar"
                 className="p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -424,10 +329,10 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
 
             <div className="space-y-2.5 text-xs text-slate-700 mb-4">
               <p className="leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                <strong>O que significa:</strong> {currentQuestion.helpExplanation}
+                <strong>O que significa:</strong> {question.ajuda}
               </p>
               <p className="leading-relaxed bg-teal-50/70 p-2.5 rounded-xl border border-teal-100 text-teal-900">
-                <strong>Exemplo prático:</strong> {currentQuestion.helpExample}
+                <strong>Exemplo prático:</strong> {question.exemplo}
               </p>
             </div>
 
@@ -442,57 +347,21 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
         </div>
       )}
 
-      {/* Modal: Sensitive Data Masking Confirmation (RF16, CA05) */}
-      {pendingMaskedSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-xs bg-white rounded-2xl shadow-2xl p-4 border border-slate-200">
-            <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2.5">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-
-            <h3 className="text-sm font-bold text-slate-900 text-center mb-1">
-              Dados pessoais detetados
-            </h3>
-
-            <p className="text-[11px] text-slate-600 text-center mb-3 leading-relaxed">
-              Detetámos: <strong className="text-amber-800">{pendingMaskedSubmission.detectedTypes.join(', ')}</strong>. Por segurança, o sistema mascarou a tua mensagem para:
-            </p>
-
-            <div className="p-3 bg-slate-100 rounded-xl text-xs font-mono text-slate-800 break-all mb-4 border border-slate-200">
-              "{pendingMaskedSubmission.masked}"
-            </div>
-
-            <p className="text-[10px] text-slate-500 text-center mb-3">
-              Confirmas o envio da resposta com os dados confidenciais protegidos?
-            </p>
-
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const maskedText = pendingMaskedSubmission.masked;
-                  setPendingMaskedSubmission(null);
-                  processValidAnswer(maskedText);
-                }}
-                className="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Check className="w-4 h-4" />
-                <span>Confirmar e enviar mascarado</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setInputText(pendingMaskedSubmission.original);
-                  setPendingMaskedSubmission(null);
-                }}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium cursor-pointer"
-              >
-                Editar texto original
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* Masked text confirmation (RF16.3) */}
+      {pendingMasked && (
+        <MaskedTextConfirmModal
+          maskedText={pendingMasked.masked}
+          detectedTypes={pendingMasked.detectedTypes}
+          onConfirm={() => {
+            const { masked, detectedTypes } = pendingMasked;
+            setPendingMasked(null);
+            sendAnswer(masked, detectedTypes);
+          }}
+          onEdit={() => {
+            setInputText(pendingMasked.original);
+            setPendingMasked(null);
+          }}
+        />
       )}
     </div>
   );
