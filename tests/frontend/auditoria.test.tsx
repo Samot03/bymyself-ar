@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import 'fake-indexeddb/auto';
+import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
+import { abrirBD, fecharBD } from '../../src/storage/db';
+import { listarRelatorios } from '../../src/storage/reports';
 import { apiFalsa, fim, pergunta, relatorio, type RespostaFalsa } from './apiFalsa';
 
 type Utilizador = ReturnType<typeof userEvent.setup>;
 
-beforeEach(() => {
+beforeEach(async () => {
+  await fecharBD();
+  globalThis.indexedDB = new IDBFactory(); // empty database for each test
   localStorage.clear();
   Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
 });
@@ -88,7 +94,7 @@ describe('RF04 scenario 1 (SRS 3): report generated successfully', () => {
     expect(screen.getByText(/Este relatório é informativo e não substitui aconselhamento jurídico\./)).toBeTruthy(); // RNF07
     expect(screen.getByText('Conteúdo gerado por inteligência artificial.')).toBeTruthy(); // RNF07, NFR-13
     // RF13: saved on the device
-    expect(JSON.parse(localStorage.getItem('bymyself_reports_v1')!)).toHaveLength(1);
+    await waitFor(async () => expect((await listarRelatorios()).relatorios).toHaveLength(1));
   });
 
   it('"Não percebi" shows the explanation and the example from the API (RF03.2)', async () => {
@@ -151,7 +157,7 @@ describe('RF04 scenario 2 (SRS 3): GenAI unavailable', () => {
     await u.click(await screen.findByRole('button', { name: 'Cancelar' }));
     await u.click(screen.getByRole('button', { name: 'Sim, quero sair' }));
     expect(screen.getByRole('button', { name: /Iniciar nova análise/ })).toBeTruthy();
-    expect(localStorage.getItem('bymyself_reports_v1')).toBeNull();
+    expect((await listarRelatorios()).relatorios).toHaveLength(0);
   });
 });
 
@@ -226,7 +232,7 @@ describe('RF07 scenario 1 (SRS 3): clause without legal basis', () => {
   it('Given a clause not covered, When the report is generated, Then "Sem fundamento suficiente" with no colour level', async () => {
     const { u } = iniciarCom({
       'entrevista/pergunta': [pergunta('Arrecadação', 'Tens arrecadação?'), fim],
-      relatorio: [relatorio],
+      relatorio: [{ body: { clausulas: [relatorio.body.clausulas[1]] } }], // one clause per group of answers
     });
     await iniciarEntrevista(u);
     await responder(u, 'A combinar');
@@ -244,7 +250,7 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
   async function abrirClausula(rotas: Record<string, RespostaFalsa[]>) {
     const t = iniciarCom({
       'entrevista/pergunta': [pergunta('Antecipação de rendas', 'Quantas rendas pediram adiantadas?'), fim],
-      relatorio: [relatorio],
+      relatorio: [{ body: { clausulas: [relatorio.body.clausulas[0]] } }], // one clause per group of answers
       ...rotas,
     });
     await iniciarEntrevista(t.u);
@@ -274,8 +280,10 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
     // green clauses do not show suggestions
     expect(screen.queryByText('Sugestões de informação a acrescentar:')).toBeNull();
     // the same report is updated on the device
-    const guardado = JSON.parse(localStorage.getItem('bymyself_reports_v1')!)[0];
-    expect(guardado.clauses[0]).toMatchObject({ riskLevel: 'verde', reevaluated: true, originalRiskLevel: 'vermelho' });
+    await waitFor(async () => {
+      const [guardado] = (await listarRelatorios()).relatorios;
+      expect(guardado.clauses[0]).toMatchObject({ riskLevel: 'verde', reevaluated: true });
+    });
   });
 
   it('masks the added information and sends it only after confirmation (RF16.2, RF16.3)', async () => {
@@ -298,5 +306,67 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
     await u.click(screen.getByRole('button', { name: /O senhorio aceitou pedir só 2 rendas/ }));
     expect(await screen.findByRole('button', { name: /Tentar novamente/ })).toBeTruthy();
     expect(screen.getByText('Vermelho: Risco Grave')).toBeTruthy();
+  });
+});
+
+describe('Saved reports in E10 (RF13, RF14.1, RF14.2, RNF02, DC-15)', () => {
+  async function gerarRelatorio() {
+    const t = iniciarCom({
+      'entrevista/pergunta': [pergunta('Antecipação de rendas', 'Quantas rendas pediram adiantadas?'), fim],
+      relatorio: [{ body: { clausulas: [relatorio.body.clausulas[0]] } }],
+    });
+    await iniciarEntrevista(t.u);
+    await responder(t.u, 'Pediram 4 rendas');
+    await screen.findByText('Relatório de Risco do Contrato');
+    await waitFor(async () => expect((await listarRelatorios()).relatorios).toHaveLength(1));
+    return t;
+  }
+
+  it('lists and opens a saved report without internet (RNF02)', async () => {
+    const { u, fetchFalso } = await gerarRelatorio();
+    await u.click(screen.getByRole('button', { name: /Início/ }));
+    const pedidos = fetchFalso.mock.calls.length;
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    await u.click(screen.getByRole('button', { name: /Os meus relatórios/ }));
+    const titulo = await screen.findByText('Contrato de Arrendamento Habitacional');
+    const cartao = titulo.closest('.rounded-2xl') as HTMLElement;
+    expect(cartao.textContent).toContain(String(new Date().getFullYear())); // date with the year (decision H)
+    await u.click(screen.getByRole('button', { name: 'Abrir Relatório' }));
+    expect(await screen.findByText('Vermelho: Muito grave')).toBeTruthy();
+    expect(fetchFalso.mock.calls.length).toBe(pedidos); // no network calls (SRS 5.7)
+  });
+
+  it('deletes a report only after confirmation (RF14.2)', async () => {
+    const { u } = await gerarRelatorio();
+    await u.click(screen.getByRole('button', { name: /Início/ }));
+    await u.click(screen.getByRole('button', { name: /Os meus relatórios/ }));
+    await u.click(await screen.findByRole('button', { name: /Eliminar relatório Contrato de Arrendamento/ }));
+    const dialogo = screen.getByRole('dialog', { name: 'Eliminar relatório?' });
+    await u.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect((await listarRelatorios()).relatorios).toHaveLength(1);
+
+    await u.click(screen.getByRole('button', { name: /Eliminar relatório Contrato de Arrendamento/ }));
+    await u.click(within(screen.getByRole('dialog', { name: 'Eliminar relatório?' })).getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText('Ainda não tens relatórios guardados')).toBeTruthy();
+    expect((await listarRelatorios()).relatorios).toHaveLength(0);
+  });
+
+  it('"Não usar esta análise" is saved (RF09.2)', async () => {
+    const { u } = await gerarRelatorio();
+    await u.click(screen.getByText('Antecipação de rendas').closest('[role="button"]') as HTMLElement);
+    await u.click(screen.getByTitle('Excluir da análise'));
+    await waitFor(async () => expect((await listarRelatorios()).relatorios[0].clauses[0].excluded).toBe(true));
+  });
+
+  it('never saves the draft (DC-15)', async () => {
+    const { u } = await gerarRelatorio();
+    await u.click(screen.getByRole('button', { name: /Gerar Minuta de Negociação/ }));
+    await u.click(screen.getByRole('button', { name: /Gerar Minuta \(1 pontos\)/ }));
+    const texto = (await screen.findByRole('textbox')) as HTMLTextAreaElement;
+    expect(texto.value.length).toBeGreaterThan(0);
+    const bd = await abrirBD();
+    const tudo = JSON.stringify(await Promise.all(['audits', 'answers', 'evaluatedClauses'].map((s) => bd.getAll(s as never))));
+    expect(tudo).not.toContain(texto.value.slice(0, 30));
+    expect(tudo).not.toMatch(/draft|minuta/i);
   });
 });

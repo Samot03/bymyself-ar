@@ -4,8 +4,17 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Clause, ContractReport, ContractType, InterviewAnswer, ScreenId } from './types';
-import { getSavedReports, saveReport, deleteReport } from './utils/storage';
+import { Clause, ContractReport, ContractType, GeneratedDraft, InterviewAnswer, ScreenId } from './types';
+import { prepararArmazenamento } from './storage/db';
+import {
+  atualizarClausula,
+  camposAtualizaveis,
+  eliminarRelatorio,
+  guardarRelatorio,
+  lerRelatorio,
+  listarRelatorios,
+  type RelatorioIlegivel,
+} from './storage/reports';
 import { generateDraftContent } from './data/contractsData';
 import { buildReport, newAuditId } from './utils/report';
 import type { ClausulaRelatorio } from './api/client';
@@ -32,26 +41,44 @@ export default function App() {
 
   // Active audit (kept in memory only until the report is generated: RN07, DC-07)
   const [currentAuditId, setCurrentAuditId] = useState<string | null>(null);
+  const [auditStartDate, setAuditStartDate] = useState<string | null>(null);
   const [interviewAnswers, setInterviewAnswers] = useState<InterviewAnswer[]>([]);
   const [currentReport, setCurrentReport] = useState<ContractReport | null>(null);
   const [selectedClause, setSelectedClause] = useState<Clause | null>(null);
 
-  // Persistence
+  // Persistence on the device (IndexedDB): RF13, RF14.1, RNF02
   const [savedReports, setSavedReports] = useState<ContractReport[]>([]);
+  const [unreadableReports, setUnreadableReports] = useState<RelatorioIlegivel[]>([]);
+  const [saveWarning, setSaveWarning] = useState<string | null>(null);
+
+  // The draft only lives in memory (DC-15, NFR-23)
+  const [draft, setDraft] = useState<GeneratedDraft | null>(null);
 
   // Modals & Controls
   const [isExitModalOpen, setIsExitModalOpen] = useState(false);
   const [isExpandedView, setIsExpandedView] = useState(false);
 
-  useEffect(() => {
-    setSavedReports(getSavedReports());
+  const refreshReports = useCallback(async () => {
+    try {
+      const { relatorios, ilegiveis } = await listarRelatorios();
+      setSavedReports(relatorios);
+      setUnreadableReports(ilegiveis);
+    } catch {
+      setSavedReports([]);
+      setUnreadableReports([]);
+    }
   }, []);
+
+  useEffect(() => {
+    void prepararArmazenamento().then(refreshReports);
+  }, [refreshReports]);
 
   const handleStartNewAnalysis = () => {
     setCurrentAuditId(null);
     setInterviewAnswers([]);
     setCurrentReport(null);
     setSelectedClause(null);
+    setDraft(null);
     setCurrentScreen('E02');
   };
 
@@ -63,6 +90,7 @@ export default function App() {
 
   const handleProceedFromPrivacy = () => {
     setCurrentAuditId(newAuditId());
+    setAuditStartDate(new Date().toISOString()); // decision D: the audit starts on E03
     setInterviewAnswers([]);
     setCurrentScreen('E04');
   };
@@ -72,16 +100,29 @@ export default function App() {
     setCurrentScreen('E05');
   }, []);
 
-  // RF13, DC-11: the report is saved once, when it is generated
+  // RF13, DR-11, DC-11: the report is saved automatically, once, when it is generated
   const handleAnalysisFinished = useCallback(
-    (clauses: ClausulaRelatorio[]) => {
-      const report = buildReport(currentAuditId ?? newAuditId(), selectedContractType, interviewAnswers, clauses);
-      saveReport(report);
-      setCurrentReport(report);
-      setSavedReports(getSavedReports());
+    async (clauses: ClausulaRelatorio[]) => {
+      const { registos, relatorio } = buildReport(
+        {
+          id: currentAuditId ?? newAuditId(),
+          contractType: selectedContractType,
+          startDate: auditStartDate ?? new Date().toISOString(),
+        },
+        interviewAnswers,
+        clauses,
+      );
+      try {
+        await guardarRelatorio(registos);
+        setSaveWarning(null);
+      } catch {
+        setSaveWarning('Não foi possível guardar este relatório no dispositivo.');
+      }
+      setCurrentReport(relatorio);
       setCurrentScreen('E06');
+      void refreshReports();
     },
-    [currentAuditId, selectedContractType, interviewAnswers],
+    [currentAuditId, selectedContractType, auditStartDate, interviewAnswers, refreshReports],
   );
 
   const handleSelectClause = (clause: Clause) => {
@@ -89,17 +130,18 @@ export default function App() {
     setCurrentScreen('E07');
   };
 
-  // RF09.1, RF09.2: the updated clause replaces the previous one in the same report
+  // RF09.1, RF09.2, DR-09, DR-10: the updated clause replaces the previous one in the same saved report
   const handleUpdateClause = (updatedClause: Clause) => {
     if (!currentReport) return;
-    const updatedReport: ContractReport = {
+    const reportId = currentReport.id;
+    setCurrentReport({
       ...currentReport,
       clauses: currentReport.clauses.map((c) => (c.id === updatedClause.id ? updatedClause : c)),
-    };
-    saveReport(updatedReport);
-    setCurrentReport(updatedReport);
+    });
     setSelectedClause(updatedClause);
-    setSavedReports(getSavedReports());
+    atualizarClausula(reportId, updatedClause.id, camposAtualizaveis(updatedClause))
+      .then(refreshReports)
+      .catch(() => setSaveWarning('Não foi possível guardar a alteração no dispositivo.'));
   };
 
   const handleProceedToDraft = () => {
@@ -107,47 +149,55 @@ export default function App() {
     setCurrentScreen('E08');
   };
 
-  // E08/E09 still use the simulated draft until /api/minuta is connected (UC-006)
+  // E08/E09 still use the simulated draft until /api/minuta is connected (UC-006).
+  // The draft is kept in memory only and never saved (DC-15).
   const handleGenerateDraft = (format: 'email' | 'mensagem', selectedIds: string[]) => {
     if (!currentReport) return;
     const selectedClauses = currentReport.clauses.filter((c) => selectedIds.includes(c.id));
     const content = generateDraftContent(currentReport.contractType, selectedClauses, format);
-    const updatedReport: ContractReport = {
-      ...currentReport,
-      draft: { format, content, selectedClauseIds: selectedIds, createdAt: new Date().toISOString() },
-    };
-    saveReport(updatedReport);
-    setCurrentReport(updatedReport);
-    setSavedReports(getSavedReports());
+    setDraft({ format, content, selectedClauseIds: selectedIds, createdAt: new Date().toISOString() });
     setCurrentScreen('E09');
   };
 
-  const handleSaveEditedDraft = (newContent: string) => {
-    if (!currentReport || !currentReport.draft) return;
-    const updatedReport: ContractReport = {
-      ...currentReport,
-      draft: { ...currentReport.draft, content: newContent },
-    };
-    saveReport(updatedReport);
-    setCurrentReport(updatedReport);
+  const handleEditDraft = (newContent: string) => {
+    setDraft((d) => (d ? { ...d, content: newContent } : d));
   };
 
-  const handleOpenReport = (report: ContractReport) => {
-    setCurrentReport(report);
-    setSelectedContractType(report.contractType);
+  // RF14.1, DR-16, SRS 5.7: read the report from the device (works offline, RNF02)
+  const handleOpenReport = async (report: ContractReport) => {
+    let aberto: ContractReport | null;
+    try {
+      aberto = await lerRelatorio(report.id);
+    } catch {
+      aberto = null;
+    }
+    if (!aberto) {
+      void refreshReports(); // it became unreadable or was removed: the list shows it
+      return;
+    }
+    setCurrentReport(aberto);
+    setSelectedContractType(aberto.contractType);
+    setSaveWarning(null);
+    setDraft(null);
     setCurrentScreen('E06');
   };
 
-  const handleDeleteReport = (id: string) => {
-    deleteReport(id);
-    setSavedReports(getSavedReports());
+  // RF14.2, DR-17, RN-06: delete the audit with its answers and clauses (confirmation in E10)
+  const handleDeleteReport = async (id: string) => {
+    try {
+      await eliminarRelatorio(id);
+    } catch {
+      /* the list is refreshed below and still shows the report */
+    }
     if (currentReport?.id === id) setCurrentReport(null);
+    await refreshReports();
   };
 
   // FE4, RN07: leaving midway discards the state and saves nothing
   const handleConfirmExit = () => {
     setIsExitModalOpen(false);
     setCurrentAuditId(null);
+    setAuditStartDate(null);
     setInterviewAnswers([]);
     setCurrentReport(null);
     setCurrentScreen('E01');
@@ -194,7 +244,7 @@ export default function App() {
           <ScreenE05Analyzing
             contractType={selectedContractType}
             answers={interviewAnswers}
-            onAnalysisComplete={handleAnalysisFinished}
+            onAnalysisComplete={(c) => void handleAnalysisFinished(c)}
             onCancel={requestExit}
           />
         )}
@@ -202,6 +252,7 @@ export default function App() {
         {currentScreen === 'E06' && currentReport && (
           <ScreenE06RiskReport
             report={currentReport}
+            saveWarning={saveWarning}
             onSelectClauseForDetail={handleSelectClause}
             onProceedToDraft={handleProceedToDraft}
             onGoHome={() => setCurrentScreen('E01')}
@@ -225,20 +276,24 @@ export default function App() {
           />
         )}
 
-        {currentScreen === 'E09' && currentReport && (
+        {currentScreen === 'E09' && draft && (
           <ScreenE09DraftEditor
-            report={currentReport}
+            draft={draft}
             onBack={() => setCurrentScreen('E08')}
-            onViewReports={() => setCurrentScreen('E10')}
-            onSaveEditedDraft={handleSaveEditedDraft}
+            onViewReports={() => {
+              setDraft(null);
+              setCurrentScreen('E10');
+            }}
+            onSaveEditedDraft={handleEditDraft}
           />
         )}
 
         {currentScreen === 'E10' && (
           <ScreenE10MyReports
             reports={savedReports}
-            onOpenReport={handleOpenReport}
-            onDeleteReport={handleDeleteReport}
+            unreadable={unreadableReports}
+            onOpenReport={(r) => void handleOpenReport(r)}
+            onDeleteReport={(id) => void handleDeleteReport(id)}
             onStartNew={handleStartNewAnalysis}
             onBackToHome={() => setCurrentScreen('E01')}
           />

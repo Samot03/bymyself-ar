@@ -110,6 +110,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
       clausula: question.clausula,
       pergunta: question.pergunta,
       resposta: finalText,
+      dateTime: new Date().toISOString(),
       ...(detectedTypes.length ? { detectedDataTypes: detectedTypes } : {}),
     };
     const updated = [...answers, answer];

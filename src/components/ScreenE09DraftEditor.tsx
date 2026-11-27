@@ -7,22 +7,23 @@ import {
   Info,
   ShieldCheck,
 } from 'lucide-react';
-import { ContractReport } from '../types';
+import { GeneratedDraft } from '../types';
 
+// DC-15, NFR-23: the draft only lives in memory while this screen is used; it is never saved or sent.
 interface ScreenE09DraftEditorProps {
-  report: ContractReport;
+  draft: GeneratedDraft;
   onBack: () => void;
   onViewReports: () => void;
   onSaveEditedDraft: (content: string) => void;
 }
 
 export const ScreenE09DraftEditor: React.FC<ScreenE09DraftEditorProps> = ({
-  report,
+  draft,
   onBack,
   onViewReports,
   onSaveEditedDraft,
 }) => {
-  const initialContent = report.draft?.content || '';
+  const initialContent = draft.content;
   const [content, setContent] = useState(initialContent);
   const [copied, setCopied] = useState(false);
 
@@ -68,7 +69,7 @@ export const ScreenE09DraftEditor: React.FC<ScreenE09DraftEditorProps> = ({
           Minuta pronta a copiar
         </h2>
         <p className="text-[11px] text-slate-500 mt-0.5">
-          Formato: {report.draft?.format === 'email' ? 'Correio Eletrónico (Email)' : 'Mensagem Rápida (WhatsApp / SMS)'}
+          Formato: {draft.format === 'email' ? 'Correio Eletrónico (Email)' : 'Mensagem Rápida (WhatsApp / SMS)'}
         </p>
       </div>
 
@@ -107,7 +108,7 @@ export const ScreenE09DraftEditor: React.FC<ScreenE09DraftEditorProps> = ({
 
         <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
           <Info className="w-3.5 h-3.5 text-slate-400" />
-          <span>Todas as alterações feitas ao texto ficam guardadas no teu relatório local.</span>
+          <span>A minuta não é guardada no dispositivo. Copia-a antes de sair deste ecrã.</span>
         </div>
       </div>
 

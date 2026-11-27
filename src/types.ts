@@ -28,6 +28,7 @@ export interface InterviewAnswer {
   clausula: string;
   pergunta: string;
   resposta: string;
+  dateTime: string; // ISO 8601, when the answer was given (Answer.dateTime)
   detectedDataTypes?: string[]; // NIF, IBAN, email
 }
 
@@ -48,10 +49,9 @@ export interface Clause {
   legalReference: string; // reference as shown to the user
   reference?: LegalReference | null; // RF06; null when sem_fundamento (DC-10)
   reevaluationSuggestions?: string[]; // PRD 7: information the user could add (RF09.1)
-  excluded: boolean; // "Não usar esta análise"
-  reevaluated?: boolean;
-  originalRiskLevel?: RiskLevel;
-  reevaluationNote?: string;
+  excluded: boolean; // "Não usar esta análise" (EvaluatedClause.doNotUse)
+  reevaluated?: boolean; // derived from reevaluationDate, not stored
+  reevaluationNote?: string; // EvaluatedClause.addedInformation
   reevaluationDate?: string;
 }
 
@@ -69,14 +69,13 @@ export interface GeneratedDraft {
   createdAt: string;
 }
 
+/** A saved report as the screens use it (Audit with its EvaluatedClauses and Answers). The draft is never part of it (DC-15). */
 export interface ContractReport {
   id: string;
   contractType: ContractType;
   title: string;
-  createdAt: string;
+  startDate: string;
   clauses: Clause[];
-  draft?: GeneratedDraft;
-  answers: InterviewAnswer[];
 }
 
 export interface SensitiveDataCheckResult {

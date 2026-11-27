@@ -12,9 +12,11 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ContractReport } from '../types';
+import type { RelatorioIlegivel } from '../storage/reports';
 
 interface ScreenE10MyReportsProps {
   reports: ContractReport[];
+  unreadable?: RelatorioIlegivel[]; // SRS 5.7: reports that cannot be read
   onOpenReport: (report: ContractReport) => void;
   onDeleteReport: (id: string) => void;
   onStartNew: () => void;
@@ -23,6 +25,7 @@ interface ScreenE10MyReportsProps {
 
 export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
   reports,
+  unreadable = [],
   onOpenReport,
   onDeleteReport,
   onStartNew,
@@ -51,7 +54,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
               Os Meus Relatórios
             </h2>
             <p className="text-[11px] text-slate-500">
-              Guardados localmente no teu dispositivo (localStorage)
+              Guardados localmente no teu dispositivo
             </p>
           </div>
 
@@ -68,7 +71,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {reports.length === 0 ? (
+        {reports.length === 0 && unreadable.length === 0 ? (
           /* Empty State (Feedback sem resultados) */
           <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center p-6 bg-white rounded-2xl border border-dashed border-slate-200">
             <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
@@ -78,7 +81,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
               Ainda não tens relatórios guardados
             </h3>
             <p className="text-xs text-slate-500 max-w-xs mb-5 leading-relaxed">
-              Faz a tua primeira análise sobre um contrato de arrendamento ou de trabalho para consultares aqui o relatório de risco e as minutas a qualquer altura.
+              Faz a tua primeira análise sobre um contrato de arrendamento ou de trabalho para consultares aqui o relatório de risco a qualquer altura, mesmo sem internet.
             </p>
             <button
               type="button"
@@ -92,6 +95,32 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
         ) : (
           /* Reports List */
           <div className="space-y-3">
+            {/* SRS 5.7: unreadable report -> warning and option to delete it */}
+            {unreadable.map((rep) => (
+              <div
+                key={rep.id}
+                role="alert"
+                className="bg-amber-50 rounded-2xl border border-amber-200 p-4 flex items-start justify-between gap-3"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-bold text-amber-900">{rep.title}</p>
+                    <p className="text-[11px] text-amber-800 leading-snug">
+                      Não foi possível ler este relatório. Podes eliminá-lo.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReportToDelete(rep.id)}
+                  aria-label="Eliminar relatório ilegível"
+                  className="p-1.5 text-amber-800 hover:text-rose-700 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
             {reports.map((rep) => {
               const red = rep.clauses.filter((c) => !c.excluded && c.riskLevel === 'vermelho').length;
               const yellow = rep.clauses.filter((c) => !c.excluded && c.riskLevel === 'amarelo').length;
@@ -112,7 +141,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                         </span>
                       </div>
                       <span className="text-[10px] text-slate-500 font-mono">
-                        {new Date(rep.createdAt).toLocaleDateString('pt-PT', {
+                        {new Date(rep.startDate).toLocaleDateString('pt-PT', {
                           day: '2-digit',
                           month: 'short',
                           year: 'numeric',
@@ -170,6 +199,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                       onClick={() => setReportToDelete(rep.id)}
                       className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
                       title="Eliminar relatório"
+                      aria-label={`Eliminar relatório ${rep.title}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -184,12 +214,17 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
       {/* Delete Confirmation Modal */}
       {reportToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200">
-            <h4 className="text-sm font-bold text-slate-900 mb-1">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-eliminar"
+            className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200"
+          >
+            <h4 id="titulo-eliminar" className="text-sm font-bold text-slate-900 mb-1">
               Eliminar relatório?
             </h4>
             <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-              Tens a certeza de que desejas apagar este relatório do dispositivo? Esta ação não pode ser desfeita.
+              Tens a certeza de que desejas apagar este relatório do dispositivo? As respostas e as cláusulas avaliadas também são apagadas. Esta ação não pode ser desfeita.
             </p>
             <div className="flex items-center justify-end gap-2">
               <button

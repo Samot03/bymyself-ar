@@ -84,7 +84,7 @@ export type RespostaPergunta =
     }
   | { informacaoSuficiente: true; progresso: Progresso };
 
-export function pedirPergunta(tipoContrato: ContractType, respostas: InterviewAnswer[], sinal?: AbortSignal) {
+export function pedirPergunta(tipoContrato: ContractType, respostas: Omit<InterviewAnswer, 'dateTime'>[], sinal?: AbortSignal) {
   // only masked text is sent (RF16.2); detected data types stay on the device
   const enviadas = respostas.map(({ clausula, pergunta, resposta }) => ({ clausula, pergunta, resposta }));
   return pedir<RespostaPergunta>('entrevista/pergunta', { tipoContrato, respostas: enviadas }, sinal);
@@ -101,7 +101,7 @@ export interface ClausulaRelatorio {
 }
 
 /** Answers are grouped by the clause each question named (decision D; SRS 5.3 "answers per clause"). */
-export function agruparPorClausula(respostas: InterviewAnswer[]) {
+export function agruparPorClausula(respostas: Pick<InterviewAnswer, 'clausula' | 'pergunta' | 'resposta'>[]) {
   const grupos = new Map<string, { clausula: string; respostas: BaseAnswer[] }>();
   for (const r of respostas) {
     const chave = r.clausula.trim().toLowerCase();

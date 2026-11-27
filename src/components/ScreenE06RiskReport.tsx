@@ -15,6 +15,7 @@ import { Clause, ContractReport, RiskLevel } from '../types';
 
 interface ScreenE06RiskReportProps {
   report: ContractReport;
+  saveWarning?: string | null; // RF13: the report could not be saved on the device
   onSelectClauseForDetail: (clause: Clause) => void;
   onProceedToDraft: () => void;
   onGoHome: () => void;
@@ -22,6 +23,7 @@ interface ScreenE06RiskReportProps {
 
 export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
   report,
+  saveWarning,
   onSelectClauseForDetail,
   onProceedToDraft,
   onGoHome,
@@ -102,6 +104,12 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
             <span className="block mt-1">Conteúdo gerado por inteligência artificial.</span>
           </p>
         </div>
+
+        {saveWarning && (
+          <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900">
+            {saveWarning}
+          </div>
+        )}
 
         {/* Traffic Light Summary Cards (RN06) */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
@@ -257,7 +265,7 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
         </button>
 
         <p className="text-[10px] text-center text-slate-400">
-          Guardado no teu dispositivo (localStorage) sem necessidade de conta.
+          Guardado no teu dispositivo, sem necessidade de conta.
         </p>
       </div>
     </div>

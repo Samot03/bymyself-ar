@@ -85,7 +85,6 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
         reference: r.referencia,
         legalReference: formatarReferencia(r.referencia),
         reevaluated: true,
-        originalRiskLevel: currentClause.originalRiskLevel ?? currentClause.riskLevel,
         reevaluationNote: info,
         reevaluationDate: new Date().toISOString(),
       };

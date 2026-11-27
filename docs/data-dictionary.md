@@ -64,6 +64,7 @@
 | doNotUse | Indicates the user chose not to use the analysis. | Boolean | Yes | Default: false. |
 | addedInformation | Information given by the user in the re-evaluation. | String | No | 1 to 1000 characters; masked like the answers. |
 | reevaluationDate | Date and time of the last re-evaluation. | DateTime | No | Required if addedInformation exists. |
+| reevaluationSuggestions | Information the user could add to re-evaluate the clause, suggested by the GenAI. | String [0..3] | No | At most 3, each 1 to 120 characters; empty unless level is yellow or red. |
 
 ## LegalExcerpt
 
