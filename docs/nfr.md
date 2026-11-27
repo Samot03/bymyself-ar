@@ -126,7 +126,7 @@ Ordered by MVP feature and, within each feature, by priority.
 - **Motivations:** not lose the room or the job; not look distrustful in front of the landlord; save time.
 - **Tools and technology:** low-end Android smartphone; social media and WhatsApp; limited mobile data.
 - **Consequences:** personal data sent to the GenAI; wrong classification due to vague answers; signs an abusive clause by trusting the green; leaves without getting a report.
-- **How ByMyself responds:** personal data masking with confirmation; "insufficient grounds" and re-evaluation; legal notice on all results; maximum of 12 questions and progress indicator; level by colour, icon and text.
+- **How ByMyself responds:** personal data masking with confirmation; yellow with what to confirm, and re-evaluation; legal notice on all results; maximum of 12 questions and progress indicator; level by colour, icon and text.
 
 ### AP2 Bruno Faria, the abusive user (malicious or abusive behaviour)
 
@@ -145,7 +145,7 @@ Ordered by MVP feature and, within each feature, by priority.
 | **ID** | **AP** | **Behaviour** | **Risk** | **Category** | **Probability** | **Impact** | **Mitigation** |
 |--------|--------|---------------|----------|--------------|-----------------|------------|----------------|
 | R01 | AP1 | Pastes the whole contract, with names and NIF | Exposure of personal data to the GenAI | Privacy | High | High | Masking of NIF, IBAN and email with confirmation (RF16; NFR-05) |
-| R02 | AP1 | Answers "I don't know" or gives vague answers | Wrong classification of a clause | Data integrity | High | Medium | "Insufficient grounds" and re-evaluation (RF07, RF09.1; NFR-04) |
+| R02 | AP1 | Answers "I don't know" or gives vague answers | Wrong classification of a clause | Data integrity | High | Medium | Yellow with what to confirm, and re-evaluation (RF07, RF09.1; NFR-04) |
 | R03 | AP1 | Reads green as "OK to sign" | Wrong decision due to overconfidence | User trust | Medium | High | Legal notice on all results (NFR-11) |
 | R04 | AP1 | Gives up if the interview is long | The user does not reach the report | Usability | Medium | Medium | Limit of 12 questions and progress indicator (NFR-06, RF15.1) |
 | R05 | AP1 | Cannot distinguish the traffic light colours | Misreading of the risk level | Accessibility | Medium | Medium | Level by colour, icon and text (NFR-15) |

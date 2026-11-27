@@ -69,7 +69,7 @@ Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
 | Try without signing up | There are no accounts: the audit starts on the home screen and reports stay on the device. |
 | Real-time personalisation | The interview adapts the questions to the contract type and to previous answers. |
 | AI-suggested actions | Quick replies for each question, information suggestions for re-evaluation and a possible resolution in the translation. |
-| Predictive interfaces | In the draft, clauses that are not green come pre-selected. |
+| Predictive interfaces | In the draft, yellow and red clauses come pre-selected. Clauses with insufficient grounds are shown disabled, with a short note, because they have no legal reference to cite (NFR-21). |
 | Help always available | The "I don't understand" button explains each question with an example. |
 | Collect feedback | On each clause and on the draft, the question "Was this explanation helpful?" (yes/no). Not yet in the prototype. |
 | Transparency and control over AI | Each classification shows the legal reference and the answer it was based on; the user can re-evaluate or not use the analysis. |
@@ -79,7 +79,7 @@ Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
 | **ID** | **Risk** | **Probability** | **Impact** | **Mitigation** |
 |--------|----------|-----------------|------------|----------------|
 | R01 | Exposure of personal data to the GenAI (AP1) | High | High | Masking with confirmation |
-| R02 | Wrong classification due to vague answers (AP1) | High | Medium | "Insufficient grounds" and re-evaluation |
+| R02 | Wrong classification due to vague answers (AP1) | High | Medium | Yellow with what to confirm, and re-evaluation |
 | R03 | Wrong decision from over-trusting the result (AP1) | Medium | High | Legal notice on all results |
 | R06 | Responses manipulated by prompt injection (AP2) | Medium | High | Text as data and validated output |
 | R07 | Costs and unavailability from mass requests (AP2) | Medium | High | Requests-per-minute limit |

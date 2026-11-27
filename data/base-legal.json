@@ -1,7 +1,7 @@
 [
   {
     "id": "CC-1038",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1038.º",
     "epigrafe": "Enumeração",
@@ -11,7 +11,7 @@
   },
   {
     "id": "CC-1041",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1041.º",
     "epigrafe": "Mora do locatário",
@@ -21,7 +21,7 @@
   },
   {
     "id": "CC-1074",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1074.º",
     "epigrafe": "Obras",
@@ -31,7 +31,7 @@
   },
   {
     "id": "CC-1075",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1075.º",
     "epigrafe": "Disposições gerais",
@@ -41,7 +41,7 @@
   },
   {
     "id": "CC-1076",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1076.º",
     "epigrafe": "Antecipação de rendas",
@@ -51,7 +51,7 @@
   },
   {
     "id": "CC-1077",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1077.º",
     "epigrafe": "Actualização de rendas",
@@ -61,7 +61,7 @@
   },
   {
     "id": "CC-1078",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1078.º",
     "epigrafe": "Encargos e despesas",
@@ -71,7 +71,7 @@
   },
   {
     "id": "CC-1083",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1083.º",
     "epigrafe": "Fundamento da resolução",
@@ -81,7 +81,7 @@
   },
   {
     "id": "CC-1095",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1095.º",
     "epigrafe": "Estipulação de prazo certo",
@@ -91,7 +91,7 @@
   },
   {
     "id": "CC-1096",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1096.º",
     "epigrafe": "Renovação automática",
@@ -101,7 +101,7 @@
   },
   {
     "id": "CC-1097",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1097.º",
     "epigrafe": "Oposição à renovação deduzida pelo senhorio",
@@ -111,7 +111,7 @@
   },
   {
     "id": "CC-1098",
-    "contractType": "lease",
+    "contractType": "arrendamento",
     "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
     "artigo": "1098.º",
     "epigrafe": "Oposição à renovação ou denúncia pelo arrendatário",
@@ -121,7 +121,7 @@
   },
   {
     "id": "CT-111",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "111.º",
     "epigrafe": "Noção de período experimental",
@@ -131,7 +131,7 @@
   },
   {
     "id": "CT-112",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "112.º",
     "epigrafe": "Duração do período experimental",
@@ -141,7 +141,7 @@
   },
   {
     "id": "CT-113",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "113.º",
     "epigrafe": "Contagem do período experimental",
@@ -151,7 +151,7 @@
   },
   {
     "id": "CT-114",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "114.º",
     "epigrafe": "Denúncia do contrato durante o período experimental",
@@ -161,7 +161,7 @@
   },
   {
     "id": "CT-129",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "129.º",
     "epigrafe": "Garantias do trabalhador",
@@ -171,7 +171,7 @@
   },
   {
     "id": "CT-136",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "136.º",
     "epigrafe": "Pacto de não concorrência",
@@ -181,7 +181,7 @@
   },
   {
     "id": "CT-140",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "140.º",
     "epigrafe": "Admissibilidade de contrato de trabalho a termo resolutivo",
@@ -191,7 +191,7 @@
   },
   {
     "id": "CT-141",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "141.º",
     "epigrafe": "Forma e conteúdo de contrato de trabalho a termo",
@@ -201,7 +201,7 @@
   },
   {
     "id": "CT-142",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "142.º",
     "epigrafe": "Casos especiais de contrato de trabalho de muito curta duração",
@@ -211,7 +211,7 @@
   },
   {
     "id": "CT-143",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "143.º",
     "epigrafe": "Sucessão de contrato de trabalho a termo",
@@ -221,7 +221,7 @@
   },
   {
     "id": "CT-144",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "144.º",
     "epigrafe": "Informações relativas a contrato de trabalho a termo",
@@ -231,7 +231,7 @@
   },
   {
     "id": "CT-145",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "145.º",
     "epigrafe": "Preferência na admissão",
@@ -241,7 +241,7 @@
   },
   {
     "id": "CT-146",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "146.º",
     "epigrafe": "Igualdade de tratamento no âmbito de contrato a termo",
@@ -251,7 +251,7 @@
   },
   {
     "id": "CT-147",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "147.º",
     "epigrafe": "Contrato de trabalho sem termo",
@@ -261,7 +261,7 @@
   },
   {
     "id": "CT-148",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "148.º",
     "epigrafe": "Duração de contrato de trabalho a termo",
@@ -271,7 +271,7 @@
   },
   {
     "id": "CT-149",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "149.º",
     "epigrafe": "Renovação de contrato de trabalho a termo certo",
@@ -281,7 +281,7 @@
   },
   {
     "id": "CT-203",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "203.º",
     "epigrafe": "Limites máximos do período normal de trabalho",
@@ -291,7 +291,7 @@
   },
   {
     "id": "CT-238",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "238.º",
     "epigrafe": "Duração do período de férias",
@@ -301,7 +301,7 @@
   },
   {
     "id": "CT-263",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "263.º",
     "epigrafe": "Subsídio de Natal",
@@ -311,7 +311,7 @@
   },
   {
     "id": "CT-264",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "264.º",
     "epigrafe": "Retribuição do período de férias e subsídio",
@@ -321,7 +321,7 @@
   },
   {
     "id": "CT-400",
-    "contractType": "employment",
+    "contractType": "trabalho",
     "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
     "artigo": "400.º",
     "epigrafe": "Denúncia com aviso prévio",

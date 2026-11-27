@@ -20,17 +20,21 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
   onBack,
   onGenerateDraft,
 }) => {
-  // Pre-select red and yellow clauses, or all non-excluded
+  // RF11.1, PRD 7 (predictive interfaces): pre-select only red and yellow clauses.
+  // NFR-21: sem_fundamento clauses have no legal reference, so they cannot enter the draft.
   const activeClauses = report.clauses.filter((c) => !c.excluded);
+  const isUnavailable = (clause: Clause) => clause.riskLevel === 'sem_fundamento';
   const [selectedIds, setSelectedIds] = useState<string[]>(
     activeClauses
-      .filter((c) => c.riskLevel === 'vermelho' || c.riskLevel === 'amarelo' || c.riskLevel === 'sem_fundamento')
+      .filter((c) => c.riskLevel === 'vermelho' || c.riskLevel === 'amarelo')
       .map((c) => c.id)
   );
 
   const [format, setFormat] = useState<'email' | 'mensagem'>('email');
 
   const toggleClause = (id: string) => {
+    const clause = activeClauses.find((c) => c.id === id);
+    if (!clause || isUnavailable(clause)) return;
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
@@ -75,15 +79,19 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
           <div className="space-y-2">
             {activeClauses.map((clause: Clause) => {
               const isChecked = selectedIds.includes(clause.id);
+              const unavailable = isUnavailable(clause);
 
               return (
                 <div
                   key={clause.id}
                   onClick={() => toggleClause(clause.id)}
-                  className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
-                    isChecked
-                      ? 'bg-teal-50/60 border-teal-500 shadow-xs'
-                      : 'bg-white border-slate-200 hover:border-slate-300'
+                  aria-disabled={unavailable || undefined}
+                  className={`p-3 rounded-2xl border transition-all flex items-start gap-3 ${
+                    unavailable
+                      ? 'bg-slate-100 border-slate-200 cursor-not-allowed'
+                      : isChecked
+                        ? 'bg-teal-50/60 border-teal-500 shadow-xs cursor-pointer'
+                        : 'bg-white border-slate-200 hover:border-slate-300 cursor-pointer'
                   }`}
                 >
                   <div className="pt-0.5 text-teal-700">
@@ -94,12 +102,18 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-slate-900 leading-snug">
+                    <p className={`text-xs font-bold leading-snug ${unavailable ? 'text-slate-600' : 'text-slate-900'}`}>
                       {clause.title}
                     </p>
-                    <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                      {clause.explanation}
-                    </p>
+                    {unavailable ? (
+                      <p className="text-[11px] text-slate-600 mt-0.5">
+                        Sem fundamento suficiente: não pode entrar na minuta porque não tem referência legal.
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                        {clause.explanation}
+                      </p>
+                    )}
                   </div>
                 </div>
               );

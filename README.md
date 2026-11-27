@@ -75,7 +75,11 @@ The app runs at `http://localhost:3000`.
 | `SIMULAR_FALHA_IAG` | `true` to simulate an AI failure |
 | `PORT` | Server port (default 3000) |
 
+## Not implemented
 
+| Requirement | What is missing |
+|---|---|
+| NFR-20 | Alert when the API error rate exceeds 5% in 5 minutes. API errors are logged without user content, but no alert is raised. |
 
 ## Repository structure
 

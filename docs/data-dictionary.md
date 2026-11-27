@@ -14,8 +14,10 @@
 
 | **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
 |---------------|-----------------|---------------|-----------------------|------------------------------------|
-| code | Contract type code. | String | Yes | PK; unique; values: lease, employment. |
+| code | Contract type code. | String | Yes | PK; unique; values: arrendamento, trabalho. |
 | name | Name shown to the user. | String | Yes | 1 to 50 characters. |
+
+*Note: in the code, the contract types are arrendamento (= lease) and trabalho (= employment), and the risk levels are verde, amarelo, vermelho and sem_fundamento (= green, yellow, red and no_basis).*
 
 ## Audit
 

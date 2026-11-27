@@ -1,6 +1,0 @@
-{
-  "name": "ByMyself - Análise Simples de Contratos",
-  "description": "Ajuda jovens adultos a compreender e negociar os seus primeiros contratos através de uma entrevista guiada e análise de risco preventiva.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
