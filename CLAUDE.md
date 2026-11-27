@@ -41,3 +41,10 @@ App that helps young adults (18–28) understand their first rental and employme
 
 ## Commands
 - npm run dev, npm run build, npm test
+
+## Working rules
+- Implement only what is specified in docs/. Do not add features, screens, fields or behaviour.
+- If a request conflicts with docs/, stop and report the conflict before doing anything.
+- If the specification is unclear or missing, ask. Do not assume or invent.
+- Before each task, show a plan listing the requirement IDs it covers and wait for approval.
+- After each task, list what was implemented, the requirements satisfied and any deviation from docs/.
