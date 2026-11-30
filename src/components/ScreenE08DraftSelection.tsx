@@ -1,24 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckSquare,
   Mail,
   MessageSquare,
+  Sparkles,
   Square,
 } from 'lucide-react';
-import { Clause, ContractReport } from '../types';
+import { Clause, ContractReport, GeneratedDraft } from '../types';
+import { ErroApi, pedirMinuta } from '../api/client';
+import { RequestErrorBox } from './RequestErrorBox';
 
 interface ScreenE08DraftSelectionProps {
   report: ContractReport;
   onBack: () => void;
-  onGenerateDraft: (format: 'email' | 'mensagem', selectedClauseIds: string[]) => void;
+  onDraftGenerated: (draft: GeneratedDraft) => void;
 }
 
 export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = ({
   report,
   onBack,
-  onGenerateDraft,
+  onDraftGenerated,
 }) => {
   // RF11.1, PRD 7 (predictive interfaces): pre-select only red and yellow clauses.
   // NFR-21: sem_fundamento clauses have no legal reference, so they cannot enter the draft.
@@ -40,10 +43,51 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
     );
   };
 
-  const handleProceed = () => {
-    if (selectedIds.length === 0) return;
-    onGenerateDraft(format, selectedIds);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  // UC-006 (SRS 5.6), RF12.1: only the selected clauses and the format are sent (NFR-21)
+  const handleProceed = async () => {
+    const selected = activeClauses.filter((c) => selectedIds.includes(c.id) && c.reference);
+    if (selected.length === 0) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsGenerating(true);
+    setRequestError(null);
+    try {
+      const r = await pedirMinuta(
+        {
+          tipoContrato: report.contractType,
+          formato: format,
+          clausulas: selected.map((c) => ({
+            titulo: c.title,
+            nivel: c.riskLevel,
+            explicacao: c.explanation,
+            referenciaId: c.reference!.id,
+          })),
+        },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      onDraftGenerated({
+        format: r.formato,
+        subject: r.assunto,
+        content: r.corpo,
+        selectedClauseIds: selected.map((c) => c.id),
+        createdAt: new Date().toISOString(),
+      });
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setRequestError(e instanceof ErroApi ? e.message : new ErroApi('interno').message); // RF15.2
+    } finally {
+      if (!controller.signal.aborted) setIsGenerating(false);
+    }
   };
+
+  const counterpart = report.contractType === 'arrendamento' ? 'senhorio' : 'empregador';
 
   return (
     <div className="flex flex-col h-full bg-slate-50 overflow-hidden">
@@ -64,7 +108,7 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
           Gerar Minuta de Negociação
         </h2>
         <p className="text-[11px] text-slate-500 mt-0.5">
-          Escolhe os pontos que queres propor ao senhorio e o tom da comunicação.
+          Escolhe os pontos que queres propor ao {counterpart} e o formato da comunicação.
         </p>
       </div>
 
@@ -85,6 +129,16 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
                 <div
                   key={clause.id}
                   onClick={() => toggleClause(clause.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      toggleClause(clause.id);
+                    }
+                  }}
+                  role="checkbox"
+                  aria-checked={isChecked}
+                  aria-label={clause.title}
+                  tabIndex={unavailable ? -1 : 0}
                   aria-disabled={unavailable || undefined}
                   className={`p-3 rounded-2xl border transition-all flex items-start gap-3 ${
                     unavailable
@@ -164,19 +218,29 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
       </div>
 
       {/* Footer */}
-      <div className="p-4 bg-white border-t border-slate-200 shrink-0">
+      <div className="p-4 bg-white border-t border-slate-200 shrink-0 space-y-2">
+        {requestError && <RequestErrorBox message={requestError} onRetry={() => void handleProceed()} />}
         <button
           type="button"
-          disabled={selectedIds.length === 0}
-          onClick={handleProceed}
+          disabled={selectedIds.length === 0 || isGenerating}
+          onClick={() => void handleProceed()}
           className={`w-full py-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-            selectedIds.length > 0
+            selectedIds.length > 0 && !isGenerating
               ? 'bg-teal-700 hover:bg-teal-800 text-white shadow-md shadow-teal-700/20 active:scale-[0.99]'
-              : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              : 'bg-slate-200 text-slate-500 cursor-not-allowed'
           }`}
         >
-          <span>Gerar Minuta ({selectedIds.length} pontos)</span>
-          <ArrowRight className="w-4 h-4" />
+          {isGenerating ? (
+            <span role="status" className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 animate-spin" />
+              A gerar a minuta…
+            </span>
+          ) : (
+            <>
+              <span>Gerar Minuta ({selectedIds.length} pontos)</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
         </button>
       </div>
     </div>

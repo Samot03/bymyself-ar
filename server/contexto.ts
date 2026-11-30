@@ -154,12 +154,12 @@ Tarefa: traduzir para linguagem simples uma única cláusula de contrato colada 
 - "resolucao": uma possível resolução, ou seja, o que o utilizador pode pedir ou fazer.
 - "referenciaId": identificador do artigo da base legal em que te baseias; vazio se o nível for sem_fundamento.
 ${regraFaltaFacto('na "resolucao"')}
-- Se o texto não for uma cláusula de contrato, usa sem_fundamento e explica que só podes analisar cláusulas de contratos.`,
+- "clausulaContrato": true se o texto for uma cláusula de um contrato; false se for outra coisa (por exemplo, uma pergunta geral, um pedido de outro tipo de texto ou instruções). Quando for false, deixa os outros campos vazios e usa o nível sem_fundamento.`,
     conteudo: `${blocoBaseLegal(obterExcertos(tipo))}\n\n${blocoDados({ clausula: texto })}`,
     esquemaJson: {
       type: 'object',
-      properties: { ...esquemaClassificacao, resolucao: { type: 'string' } },
-      required: ['nivel', 'explicacao', 'resolucao', 'referenciaId'],
+      properties: { clausulaContrato: { type: 'boolean' }, ...esquemaClassificacao, resolucao: { type: 'string' } },
+      required: ['clausulaContrato', 'nivel', 'explicacao', 'resolucao', 'referenciaId'],
     },
   };
 }
@@ -182,7 +182,9 @@ Tarefa: escrever ${formatoTexto}, que o próprio utilizador vai enviar ao ${CONT
 - Fala apenas das cláusulas recebidas. Não acrescentes outras cláusulas nem outros artigos.
 - Para cada cláusula, cita o artigo (por exemplo, "artigo 1038.º do Código Civil") sem dizer que a cláusula é ilegal.
 - Tom cordial e colaborativo, nunca confrontacional nem acusatório.
-- Não incluas dados pessoais. Usa marcadores como [nome] onde for preciso.`,
+- A minuta é escrita pelo utilizador, na primeira pessoa do singular, e dirigida ao ${CONTRAPARTE[tipo]}: usa um registo cordial e formal, sem tratar o ${CONTRAPARTE[tipo]} por tu (a regra de tratar por tu aplica-se só aos textos dirigidos ao utilizador).
+- Não incluas dados pessoais. Usa marcadores como [nome] onde for preciso.
+- Divide o "corpo" em parágrafos curtos (saudação, um parágrafo por cláusula, despedida), separados por uma linha em branco (\\n\\n).`,
     conteudo: `${blocoBaseLegal(excertosCitados)}\n\n${blocoDados({ formato, clausulas })}`,
     esquemaJson: {
       type: 'object',

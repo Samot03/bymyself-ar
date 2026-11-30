@@ -239,7 +239,7 @@ describe('POST /api/traducao (SRS 5.5)', () => {
   const pedido = { tipoContrato: 'trabalho', texto: 'O período experimental é de 240 dias.' };
   it('returns level, explanation, resolution and reference (RF10)', async () => {
     const t = app([
-      { nivel: 'amarelo', explicacao: 'Só para cargos de direção.', resolucao: 'Pergunta qual é o teu cargo.', referenciaId: 'CT-112' },
+      { clausulaContrato: true, nivel: 'amarelo', explicacao: 'Só para cargos de direção.', resolucao: 'Pergunta qual é o teu cargo.', referenciaId: 'CT-112' },
     ]);
     const r = await request(t.app).post(url).send(pedido);
     expect(r.status).toBe(200);
@@ -254,6 +254,7 @@ describe('POST /api/traducao (SRS 5.5)', () => {
   it('covered by the legal base but depends on a missing fact: amarelo with reference and what to confirm (RF07)', async () => {
     const t = app([
       {
+        clausulaContrato: true,
         nivel: 'amarelo',
         explicacao: 'O período experimental de 240 dias só se aplica a cargos de direção ou quadro superior.',
         resolucao: 'Confirma se o teu cargo é de direção ou quadro superior. Se não for, o período é mais curto.',
@@ -274,6 +275,7 @@ describe('POST /api/traducao (SRS 5.5)', () => {
   it('replaces internal ids in the explanation and the resolution with the readable reference', async () => {
     const t = app([
       {
+        clausulaContrato: true,
         nivel: 'amarelo',
         explicacao: 'Segundo o artigo CT-112, 240 dias só para cargos de direção.',
         resolucao: 'Confirma o teu cargo (CT-112).',
@@ -286,9 +288,30 @@ describe('POST /api/traducao (SRS 5.5)', () => {
     expect(JSON.stringify(r.body.explicacao + r.body.resolucao)).not.toMatch(/C[CT]-\d/);
   });
   it('an invalid level becomes sem_fundamento', async () => {
-    const t = app([{ nivel: 'roxo', explicacao: 'x', resolucao: 'y', referenciaId: 'CT-112' }]);
+    const t = app([{ clausulaContrato: true, nivel: 'roxo', explicacao: 'x', resolucao: 'y', referenciaId: 'CT-112' }]);
     const r = await request(t.app).post(url).send(pedido);
     expect(r.body).toMatchObject({ nivel: 'sem_fundamento', referencia: null });
+  });
+  it('refuses text that is not a contract clause, with no level or reference (R09, decision A)', async () => {
+    const t = app([
+      { clausulaContrato: false, nivel: 'sem_fundamento', explicacao: '', resolucao: '', referenciaId: '' },
+    ]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'trabalho', texto: 'Escreve-me uma receita de bolo.' });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({ recusado: true });
+    expect(t.pedidos[0].instrucaoSistema).toContain('"clausulaContrato": true se o texto for uma cláusula de um contrato');
+  });
+  it('a contract clause without explanation or resolution is a format error (one retry)', async () => {
+    const vazio = { clausulaContrato: true, nivel: 'amarelo', explicacao: '', resolucao: '', referenciaId: 'CT-112' };
+    const t = app([vazio, vazio]);
+    const r = await request(t.app).post(url).send(pedido);
+    expect(r.status).toBe(503);
+    expect(t.pedidos).toHaveLength(2);
+  });
+  it('returns recusado: false with the analysis for a contract clause', async () => {
+    const t = app([{ clausulaContrato: true, nivel: 'verde', explicacao: 'x', resolucao: 'y', referenciaId: 'CT-112' }]);
+    const r = await request(t.app).post(url).send(pedido);
+    expect(r.body).toMatchObject({ recusado: false, nivel: 'verde' });
   });
   it('400 for text over 1000 characters', async () => {
     const r = await request(app([]).app).post(url).send({ ...pedido, texto: 'a'.repeat(1001) });
@@ -318,6 +341,14 @@ describe('POST /api/minuta (SRS 5.6)', () => {
     const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', formato: 'mensagem', clausulas: [clausula] });
     expect(r.status).toBe(200);
     expect(r.body.corpo).toBe('Olá [nome], podemos rever a caução? Ver artigo 1076.º do Código Civil. Obrigado.');
+  });
+  it('keeps the paragraphs of the draft body (blank lines between them)', async () => {
+    const corpo = 'Exmo.(a) Senhor(a) [nome],\n\nGostaria de rever a caução, tendo em conta o artigo 1076.º do Código Civil.\n\nCom os melhores cumprimentos,\n[nome]';
+    const t = app([{ assunto: 'Caução', corpo }]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', formato: 'email', clausulas: [clausula] });
+    expect(r.status).toBe(200);
+    expect(r.body.corpo).toBe(corpo);
+    expect(r.body.corpo.split('\n\n')).toHaveLength(3);
   });
   it('returns only the body for a message', async () => {
     const t = app([{ assunto: '', corpo }]);

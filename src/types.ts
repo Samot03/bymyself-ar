@@ -62,8 +62,10 @@ export interface DraftFormat {
   description: string;
 }
 
+/** RF12: the draft from /api/minuta; kept in memory only, never saved or sent (DC-15, NFR-23). */
 export interface GeneratedDraft {
   format: 'email' | 'mensagem';
+  subject?: string; // email only
   content: string;
   selectedClauseIds: string[];
   createdAt: string;

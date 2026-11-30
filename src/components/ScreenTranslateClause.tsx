@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   AlertOctagon,
   AlertTriangle,
   ArrowLeft,
   Briefcase,
-  Check,
   CheckCircle2,
   HelpCircle,
   Home,
@@ -16,161 +15,95 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ContractType, RiskLevel } from '../types';
+import { ErroApi, formatarReferencia, pedirTraducao, type RespostaTraducao } from '../api/client';
 import { checkAndMaskSensitiveData } from '../utils/maskSensitiveData';
+import { MaskedTextConfirmModal } from './MaskedTextConfirmModal';
+import { RequestErrorBox } from './RequestErrorBox';
+
+const MAX_CARATERES = 1000; // DC-05, NFR-06
+
+/** R09, decision A: shown when the text is not a contract clause. */
+export const MENSAGEM_RECUSA =
+  'Só consigo analisar cláusulas de contratos de arrendamento ou de trabalho. Cola o texto de uma cláusula.';
 
 interface ScreenTranslateClauseProps {
   onBack: () => void;
 }
 
-interface TranslationResult {
-  riskLevel: RiskLevel;
-  riskLabel: string;
-  explanation: string;
-  legalReference: string;
-  resolution: string;
-}
+type Resultado = Extract<RespostaTraducao, { recusado: false }>;
 
+// E11 — UC-005 (SRS 5.5): RF10, RF15.1, RF15.2, RF16.1 to RF16.3, RNF07, NFR-13. The result is never saved.
 export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ onBack }) => {
   const [contractType, setContractType] = useState<ContractType | null>(null);
   const [clauseText, setClauseText] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Analyzing indicator
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-
-  // Result
-  const [result, setResult] = useState<TranslationResult | null>(null);
-
-  // Sensitive data detection modal
-  const [pendingMaskedSubmission, setPendingMaskedSubmission] = useState<{
+  const [result, setResult] = useState<Resultado | null>(null);
+  const [refused, setRefused] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [lastSent, setLastSent] = useState<{ tipo: ContractType; texto: string } | null>(null);
+  const [pendingMasked, setPendingMasked] = useState<{
     original: string;
     masked: string;
     detectedTypes: string[];
   } | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
-  const handleStartTranslate = (textToUse?: string) => {
-    const text = (textToUse !== undefined ? textToUse : clauseText).trim();
+  const translate = async (tipo: ContractType, texto: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsAnalyzing(true);
+    setResult(null);
+    setRefused(false);
+    setRequestError(null);
+    setLastSent({ tipo, texto });
+    try {
+      const r = await pedirTraducao(tipo, texto, controller.signal);
+      if (controller.signal.aborted) return;
+      if (r.recusado) setRefused(true);
+      else setResult(r);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setRequestError(e instanceof ErroApi ? e.message : new ErroApi('interno').message);
+    } finally {
+      if (!controller.signal.aborted) setIsAnalyzing(false);
+    }
+  };
 
-    // 1. Validação de tipo de contrato obrigatório
+  const handleStartTranslate = () => {
+    const text = clauseText.trim();
     if (!contractType) {
       setErrorMessage('Por favor seleciona o tipo de contrato antes de traduzir.');
       return;
     }
-
-    // 2. Validação de texto vazio
     if (!text) {
       setErrorMessage('Por favor cola ou escreve o texto da cláusula que queres traduzir.');
       return;
     }
-
-    // 3. Validação de mais de 1000 caracteres
-    if (text.length > 1000) {
+    if (text.length > MAX_CARATERES) {
       setErrorMessage(
-        `O texto tem ${text.length} caracteres (o limite é 1000). Por favor divide o texto e analisa uma cláusula de cada vez.`
+        `O texto tem ${text.length} carateres (o limite é ${MAX_CARATERES}). Por favor divide o texto e analisa uma cláusula de cada vez.`,
       );
       return;
     }
-
     setErrorMessage(null);
-
-    // 4. Mascaramento de dados pessoais
+    // RF16.2, RF16.3: mask on the device and send only after confirmation
     const check = checkAndMaskSensitiveData(text);
     if (check.hasSensitiveData) {
-      setPendingMaskedSubmission({
-        original: text,
-        masked: check.maskedText,
-        detectedTypes: check.detectedTypes,
-      });
+      setPendingMasked({ original: text, masked: check.maskedText, detectedTypes: check.detectedTypes });
       return;
     }
-
-    processTranslation(text);
-  };
-
-  const processTranslation = (finalText: string) => {
-    setIsAnalyzing(true);
-    setResult(null);
-
-    // Simulação com atraso de 1.2 segundos
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      const lower = finalText.toLowerCase();
-
-      let translated: TranslationResult;
-
-      if (contractType === 'arrendamento') {
-        if (lower.includes('caução') || lower.includes('caucao')) {
-          translated = {
-            riskLevel: 'vermelho',
-            riskLabel: 'Muito grave',
-            explanation:
-              'Segundo a base legal de demonstração, este valor de caução está acima do recomendado para o início do contrato.',
-            legalReference: 'Referência de demonstração A1',
-            resolution:
-              'Propor ao senhorio a redução do montante para um valor mais moderado, em linha com o recomendado pela base legal de demonstração.',
-          };
-        } else if (lower.includes('animais') || lower.includes('animal') || lower.includes('cão') || lower.includes('gato')) {
-          translated = {
-            riskLevel: 'amarelo',
-            riskLabel: 'Problema leve',
-            explanation:
-              'Segundo a base legal de demonstração, proibições genéricas e absolutas não são recomendadas, devendo prever-se a salvaguarda de uma posse responsável.',
-            legalReference: 'Referência de demonstração A2',
-            resolution:
-              'Pedir para incluir uma autorização expressa para a permanência de animais de companhia, assumindo compromisso de respeito pelas normas de sossego e higiene.',
-          };
-        } else {
-          translated = {
-            riskLevel: 'sem_fundamento',
-            riskLabel: 'Sem fundamento suficiente',
-            explanation:
-              'A base legal de demonstração não cobre os termos específicos desta cláusula.',
-            legalReference: 'Sem referência disponível na base legal de demonstração',
-            resolution:
-              'Pedir ao senhorio uma clarificação por escrito sobre o significado prático desta regra antes de assinar o contrato.',
-          };
-        }
-      } else {
-        // Contrato de trabalho
-        if (lower.includes('horário') || lower.includes('horario') || lower.includes('isenção') || lower.includes('isencao')) {
-          translated = {
-            riskLevel: 'vermelho',
-            riskLabel: 'Muito grave',
-            explanation:
-              'Segundo a base legal de demonstração, a prestação de trabalho com isenção de horário sem compensação associada está em desconformidade com o recomendado.',
-            legalReference: 'Referência de demonstração T2',
-            resolution:
-              'Solicitar que seja discriminado no contrato de trabalho o valor correspondente ao suplemento por isenção de horário.',
-          };
-        } else if (lower.includes('concorrência') || lower.includes('concorrencia') || lower.includes('competir')) {
-          translated = {
-            riskLevel: 'vermelho',
-            riskLabel: 'Muito grave',
-            explanation:
-              'Segundo a base legal de demonstração, a restrição de atividade profissional sem compensação correspondente não cumpre os requisitos recomendados.',
-            legalReference: 'Referência de demonstração T3',
-            resolution:
-              'Propor a eliminação do pacto de não-concorrência ou a inclusão de uma compensação financeira durante todo o período da restrição.',
-          };
-        } else {
-          translated = {
-            riskLevel: 'sem_fundamento',
-            riskLabel: 'Sem fundamento suficiente',
-            explanation:
-              'A base legal de demonstração não cobre os termos específicos desta cláusula.',
-            legalReference: 'Sem referência disponível na base legal de demonstração',
-            resolution:
-              'Pedir ao departamento de recursos humanos ou empregador um esclarecimento por escrito sobre a interpretação desta regra.',
-          };
-        }
-      }
-
-      setResult(translated);
-    }, 1200);
+    void translate(contractType, text);
   };
 
   const handleReset = () => {
+    abortRef.current?.abort();
     setResult(null);
+    setRefused(false);
+    setRequestError(null);
+    setIsAnalyzing(false);
     setClauseText('');
     setErrorMessage(null);
   };
@@ -209,6 +142,28 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
     }
   };
 
+  const typeButton = (type: ContractType, label: string, sub: string, Icon: typeof Home) => (
+    <button
+      type="button"
+      aria-pressed={contractType === type}
+      onClick={() => {
+        setContractType(type);
+        if (errorMessage) setErrorMessage(null);
+      }}
+      className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+        contractType === type
+          ? 'border-teal-600 bg-teal-50/70 text-teal-900 ring-2 ring-teal-600/20'
+          : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
+      }`}
+    >
+      <Icon className={`w-4 h-4 ${contractType === type ? 'text-teal-700' : 'text-slate-400'}`} />
+      <div className="min-w-0">
+        <p className="text-xs font-bold leading-tight">{label}</p>
+        <p className="text-[10px] text-slate-500 mt-0.5">{sub}</p>
+      </div>
+    </button>
+  );
+
   return (
     <div className="flex flex-col h-full bg-slate-50 overflow-hidden">
       {/* Header */}
@@ -229,80 +184,40 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
             <Languages className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Traduzir uma Cláusula
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              Análise rápida de uma cláusula isolada (não guardada em relatórios)
-            </p>
+            <h2 className="text-base font-bold text-slate-900">Traduzir uma Cláusula</h2>
+            <p className="text-[11px] text-slate-500">Análise rápida de uma cláusula isolada (não guardada em relatórios)</p>
           </div>
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* Step 1: Tipo de Contrato (Obrigatório) */}
+        {/* Step 1: contract type (required, SRS 5.5 validateText) */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-xs font-bold text-slate-900 block mb-2">
-            1. Escolhe o tipo de contrato (obrigatório):
-          </span>
+          <span className="text-xs font-bold text-slate-900 block mb-2">1. Escolhe o tipo de contrato (obrigatório):</span>
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setContractType('arrendamento');
-                if (errorMessage) setErrorMessage(null);
-              }}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
-                contractType === 'arrendamento'
-                  ? 'border-teal-600 bg-teal-50/70 text-teal-900 ring-2 ring-teal-600/20'
-                  : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
-              }`}
-            >
-              <Home className={`w-4 h-4 ${contractType === 'arrendamento' ? 'text-teal-700' : 'text-slate-400'}`} />
-              <div className="min-w-0">
-                <p className="text-xs font-bold leading-tight">Arrendamento</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Habitação</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setContractType('trabalho');
-                if (errorMessage) setErrorMessage(null);
-              }}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
-                contractType === 'trabalho'
-                  ? 'border-teal-600 bg-teal-50/70 text-teal-900 ring-2 ring-teal-600/20'
-                  : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
-              }`}
-            >
-              <Briefcase className={`w-4 h-4 ${contractType === 'trabalho' ? 'text-teal-700' : 'text-slate-400'}`} />
-              <div className="min-w-0">
-                <p className="text-xs font-bold leading-tight">Trabalho</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Emprego</p>
-              </div>
-            </button>
+            {typeButton('arrendamento', 'Arrendamento', 'Habitação', Home)}
+            {typeButton('trabalho', 'Trabalho', 'Emprego', Briefcase)}
           </div>
         </div>
 
-        {/* Step 2: Inserção do texto da cláusula */}
+        {/* Step 2: clause text */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-900">
+            <label htmlFor="texto-clausula" className="text-xs font-bold text-slate-900">
               2. Cola o texto da cláusula:
-            </span>
+            </label>
             <span
               className={`text-[10px] font-mono ${
-                clauseText.length > 1000 ? 'text-rose-600 font-bold' : 'text-slate-400'
+                clauseText.length > MAX_CARATERES ? 'text-rose-600 font-bold' : 'text-slate-500'
               }`}
             >
-              {clauseText.length}/1000 carateres
+              {clauseText.length}/{MAX_CARATERES} carateres
             </span>
           </div>
 
           <textarea
+            id="texto-clausula"
             rows={4}
             value={clauseText}
             onChange={(e) => {
@@ -310,17 +225,16 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
               if (errorMessage) setErrorMessage(null);
             }}
             disabled={isAnalyzing}
-            placeholder="Exemplo: 'O inquilino entrega a quantia de 3 meses de renda a título de caução...' ou 'É vedada a permanência de animais de estimação...'"
+            placeholder="Exemplo: 'O inquilino entrega a quantia de 3 meses de renda a título de caução...'"
             className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 resize-none leading-relaxed"
           />
 
-          {/* Privacy reminder */}
+          {/* RF16.1: personal data warning */}
           <div className="p-2 bg-slate-50 border border-slate-100 rounded-xl flex items-start gap-2 text-[11px] text-slate-500">
             <ShieldAlert className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
             <span>Não incluas dados pessoais como NIF, IBAN ou e-mails. Se detetados, serão mascarados antes de analisar.</span>
           </div>
 
-          {/* Error Message */}
           {errorMessage && (
             <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-xs text-rose-800 animate-in fade-in">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -328,11 +242,10 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
             </div>
           )}
 
-          {/* Action button */}
           <button
             type="button"
             disabled={isAnalyzing}
-            onClick={() => handleStartTranslate()}
+            onClick={handleStartTranslate}
             className="w-full min-h-[44px] bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50"
           >
             {isAnalyzing ? (
@@ -349,24 +262,33 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
           </button>
         </div>
 
-        {/* Loading state indicator */}
+        {/* RF15.1: progress indicator */}
         {isAnalyzing && (
-          <div className="p-6 bg-white border border-teal-200 rounded-2xl shadow-xs text-center space-y-2 animate-in fade-in">
+          <div role="status" className="p-6 bg-white border border-teal-200 rounded-2xl shadow-xs text-center space-y-2 animate-in fade-in">
             <Sparkles className="w-6 h-6 text-teal-600 animate-spin mx-auto" />
             <p className="text-xs font-bold text-slate-800">A analisar…</p>
-            <p className="text-[11px] text-slate-500">
-              A confrontar o texto da cláusula com a base legal de demonstração.
-            </p>
+            <p className="text-[11px] text-slate-500">A confrontar o texto da cláusula com a base legal.</p>
           </div>
         )}
 
-        {/* Translation Result */}
+        {/* RF15.2: failure or timeout; the text stays in the field */}
+        {requestError && lastSent && (
+          <RequestErrorBox message={requestError} onRetry={() => void translate(lastSent.tipo, lastSent.texto)} />
+        )}
+
+        {/* R09: not a contract clause */}
+        {refused && (
+          <div role="alert" className="p-3.5 bg-slate-100 border border-slate-300 rounded-2xl flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-800 leading-relaxed">{MENSAGEM_RECUSA}</p>
+          </div>
+        )}
+
+        {/* RF10: result (not saved) */}
         {result && !isAnalyzing && (
           <div className="bg-white p-4 rounded-2xl border border-teal-200 shadow-md space-y-3.5 animate-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                Resultado da Tradução
-              </span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Resultado da Tradução</span>
               <button
                 type="button"
                 onClick={handleReset}
@@ -377,97 +299,54 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
               </button>
             </div>
 
-            {/* Aviso legal junto ao resultado */}
+            {/* RNF07, NFR-11, NFR-13 */}
             <div className="p-2.5 bg-amber-50 border border-amber-200/90 rounded-xl flex items-start gap-2 shadow-xs">
               <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
               <p className="text-[11px] font-medium text-amber-900 leading-snug">
                 <strong>Aviso legal:</strong> Esta informação é informativa e não substitui aconselhamento jurídico.
+                <span className="block mt-1">Conteúdo gerado por inteligência artificial.</span>
               </p>
             </div>
 
-            {/* Risk badge */}
-            <div>{renderBadge(result.riskLevel)}</div>
+            <div>{renderBadge(result.nivel)}</div>
 
-            {/* Explanation */}
             <div>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-1">
                 Explicação em linguagem simples:
               </span>
               <p className="text-xs text-slate-800 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                {result.explanation}
+                {result.explicacao}
               </p>
             </div>
 
-            {/* Resolution */}
             <div>
-              <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wide block mb-1">
-                Possível resolução:
-              </span>
+              <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wide block mb-1">Possível resolução:</span>
               <p className="text-xs text-teal-950 leading-relaxed bg-teal-50/70 p-2.5 rounded-xl border border-teal-100">
-                {result.resolution}
+                {result.resolucao}
               </p>
             </div>
 
-            {/* Legal reference */}
-            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-600 pt-1 border-t border-slate-100">
               <Info className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-              <span>Ref: {result.legalReference}</span>
+              <span>Ref: {formatarReferencia(result.referencia)}</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Sensitive Data Confirmation Modal */}
-      {pendingMaskedSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-xs bg-white rounded-2xl shadow-2xl p-4 border border-slate-200">
-            <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2.5">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-
-            <h3 className="text-sm font-bold text-slate-900 text-center mb-1">
-              Dados pessoais detetados
-            </h3>
-
-            <p className="text-[11px] text-slate-600 text-center mb-3 leading-relaxed">
-              Detetámos: <strong className="text-amber-800">{pendingMaskedSubmission.detectedTypes.join(', ')}</strong>. Por segurança, o texto foi mascarado para:
-            </p>
-
-            <div className="p-2.5 bg-slate-100 rounded-xl text-xs font-mono text-slate-800 break-all mb-4 border border-slate-200">
-              "{pendingMaskedSubmission.masked}"
-            </div>
-
-            <p className="text-[10px] text-slate-500 text-center mb-3">
-              Confirmas a tradução com os dados confidenciais protegidos?
-            </p>
-
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const masked = pendingMaskedSubmission.masked;
-                  setClauseText(masked);
-                  setPendingMaskedSubmission(null);
-                  processTranslation(masked);
-                }}
-                className="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <Check className="w-4 h-4" />
-                <span>Confirmar e traduzir mascarado</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingMaskedSubmission(null);
-                }}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-medium cursor-pointer"
-              >
-                Voltar e editar texto
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* RF16.3: masked text confirmation */}
+      {pendingMasked && contractType && (
+        <MaskedTextConfirmModal
+          maskedText={pendingMasked.masked}
+          detectedTypes={pendingMasked.detectedTypes}
+          onConfirm={() => {
+            const masked = pendingMasked.masked;
+            setClauseText(masked);
+            setPendingMasked(null);
+            void translate(contractType, masked);
+          }}
+          onEdit={() => setPendingMasked(null)}
+        />
       )}
     </div>
   );

@@ -148,7 +148,21 @@ export function sugestoesPara(nivelFinal: Nivel, sugestoes: string[]): string[] 
     ? sugestoes.map((s) => substituirIdsInternos(s.trim()))
     : [];
 }
-export const respostaIATraducao = classificacaoIA.extend({ resolucao: z.string().trim().min(1) });
+// R09: "clausulaContrato" says whether the text is a contract clause at all; when it is not, the
+// other fields are ignored and the request is refused (decision A).
+export const respostaIATraducao = z
+  .object({
+    clausulaContrato: z.boolean(),
+    nivel: z.string(),
+    explicacao: z.string(),
+    referenciaId: z.string(),
+    resolucao: z.string(),
+  })
+  .superRefine((r, ctx) => {
+    if (!r.clausulaContrato) return;
+    if (!r.explicacao.trim()) ctx.addIssue({ code: 'custom', message: 'Explicação vazia' });
+    if (!r.resolucao.trim()) ctx.addIssue({ code: 'custom', message: 'Resolução vazia' });
+  });
 
 const NOME_DIPLOMA: Record<string, string> = { CC: 'Código Civil', CT: 'Código do Trabalho' };
 

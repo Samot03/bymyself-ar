@@ -310,10 +310,11 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
 });
 
 describe('Saved reports in E10 (RF13, RF14.1, RF14.2, RNF02, DC-15)', () => {
-  async function gerarRelatorio() {
+  async function gerarRelatorio(extra: Record<string, RespostaFalsa[]> = {}) {
     const t = iniciarCom({
       'entrevista/pergunta': [pergunta('Antecipação de rendas', 'Quantas rendas pediram adiantadas?'), fim],
       relatorio: [{ body: { clausulas: [relatorio.body.clausulas[0]] } }],
+      ...extra,
     });
     await iniciarEntrevista(t.u);
     await responder(t.u, 'Pediram 4 rendas');
@@ -359,10 +360,12 @@ describe('Saved reports in E10 (RF13, RF14.1, RF14.2, RNF02, DC-15)', () => {
   });
 
   it('never saves the draft (DC-15)', async () => {
-    const { u } = await gerarRelatorio();
+    const { u } = await gerarRelatorio({
+      minuta: [{ body: { formato: 'email', assunto: 'Pedido de alteração', corpo: 'Olá [nome], proponho rever as rendas adiantadas, artigo 1076.º do Código Civil.' } }],
+    });
     await u.click(screen.getByRole('button', { name: /Gerar Minuta de Negociação/ }));
     await u.click(screen.getByRole('button', { name: /Gerar Minuta \(1 pontos\)/ }));
-    const texto = (await screen.findByRole('textbox')) as HTMLTextAreaElement;
+    const texto = (await screen.findByRole('textbox', { name: 'Mensagem do email' })) as HTMLTextAreaElement;
     expect(texto.value.length).toBeGreaterThan(0);
     const bd = await abrirBD();
     const tudo = JSON.stringify(await Promise.all(['audits', 'answers', 'evaluatedClauses'].map((s) => bd.getAll(s as never))));

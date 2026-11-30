@@ -126,7 +126,13 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
         esquema: respostaIATraducao,
         timeoutMs,
       });
-      res.json({ ...normalizarClassificacao(r, tipoContrato), resolucao: substituirIdsInternos(r.resolucao.trim()) });
+      // R09, NFR-09: text that is not a contract clause is refused, with no level or reference
+      if (!r.clausulaContrato) return res.json({ recusado: true });
+      res.json({
+        recusado: false,
+        ...normalizarClassificacao(r, tipoContrato),
+        resolucao: substituirIdsInternos(r.resolucao.trim()),
+      });
     }),
   );
 

@@ -139,6 +139,43 @@ export function pedirReavaliacao(
   return pedir<RespostaReavaliacao>('relatorio/reavaliar', dados, sinal);
 }
 
+// ---------- POST /api/traducao (SRS 5.5) ----------
+export type RespostaTraducao =
+  | { recusado: true } // R09: the text is not a contract clause
+  | {
+      recusado: false;
+      nivel: RiskLevel;
+      explicacao: string;
+      referencia: LegalReference | null;
+      resolucao: string;
+    };
+
+/** RF10: the text must already be masked (RF16.2); the result is never saved (SRS 5.5). */
+export function pedirTraducao(tipoContrato: ContractType, texto: string, sinal?: AbortSignal) {
+  return pedir<RespostaTraducao>('traducao', { tipoContrato, texto }, sinal);
+}
+
+// ---------- POST /api/minuta (SRS 5.6) ----------
+export type FormatoMinuta = 'email' | 'mensagem';
+
+export interface RespostaMinuta {
+  formato: FormatoMinuta;
+  assunto?: string; // email only
+  corpo: string;
+}
+
+/** RF12.1: only the selected clauses and the format are sent; the draft is never saved or sent (NFR-23, DC-15). */
+export function pedirMinuta(
+  dados: {
+    tipoContrato: ContractType;
+    formato: FormatoMinuta;
+    clausulas: { titulo: string; nivel: RiskLevel; explicacao: string; referenciaId: string }[];
+  },
+  sinal?: AbortSignal,
+) {
+  return pedir<RespostaMinuta>('minuta', dados, sinal);
+}
+
 // ---------- Display helpers ----------
 export const ROTULO_NIVEL: Record<RiskLevel, string> = {
   vermelho: 'Muito grave',

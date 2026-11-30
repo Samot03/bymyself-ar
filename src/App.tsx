@@ -15,7 +15,6 @@ import {
   listarRelatorios,
   type RelatorioIlegivel,
 } from './storage/reports';
-import { generateDraftContent } from './data/contractsData';
 import { buildReport, newAuditId } from './utils/report';
 import type { ClausulaRelatorio } from './api/client';
 
@@ -149,18 +148,14 @@ export default function App() {
     setCurrentScreen('E08');
   };
 
-  // E08/E09 still use the simulated draft until /api/minuta is connected (UC-006).
-  // The draft is kept in memory only and never saved (DC-15).
-  const handleGenerateDraft = (format: 'email' | 'mensagem', selectedIds: string[]) => {
-    if (!currentReport) return;
-    const selectedClauses = currentReport.clauses.filter((c) => selectedIds.includes(c.id));
-    const content = generateDraftContent(currentReport.contractType, selectedClauses, format);
-    setDraft({ format, content, selectedClauseIds: selectedIds, createdAt: new Date().toISOString() });
+  // UC-006: the draft comes from /api/minuta (E08) and is kept in memory only, never saved (DC-15, NFR-23)
+  const handleDraftGenerated = (generated: GeneratedDraft) => {
+    setDraft(generated);
     setCurrentScreen('E09');
   };
 
-  const handleEditDraft = (newContent: string) => {
-    setDraft((d) => (d ? { ...d, content: newContent } : d));
+  const handleEditDraft = (changes: Partial<Pick<GeneratedDraft, 'subject' | 'content'>>) => {
+    setDraft((d) => (d ? { ...d, ...changes } : d));
   };
 
   // RF14.1, DR-16, SRS 5.7: read the report from the device (works offline, RNF02)
@@ -272,7 +267,7 @@ export default function App() {
           <ScreenE08DraftSelection
             report={currentReport}
             onBack={() => setCurrentScreen('E06')}
-            onGenerateDraft={handleGenerateDraft}
+            onDraftGenerated={handleDraftGenerated}
           />
         )}
 
@@ -284,7 +279,7 @@ export default function App() {
               setDraft(null);
               setCurrentScreen('E10');
             }}
-            onSaveEditedDraft={handleEditDraft}
+            onEditDraft={handleEditDraft}
           />
         )}
 
