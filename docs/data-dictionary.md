@@ -14,8 +14,10 @@
 
 | **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
 |---------------|-----------------|---------------|-----------------------|------------------------------------|
-| code | Contract type code. | String | Yes | PK; unique; values: lease, employment. |
+| code | Contract type code. | String | Yes | PK; unique; values: arrendamento, trabalho. |
 | name | Name shown to the user. | String | Yes | 1 to 50 characters. |
+
+*Note: in the code, the contract types are arrendamento (= lease) and trabalho (= employment), and the risk levels are verde, amarelo, vermelho and sem_fundamento (= green, yellow, red and no_basis).*
 
 ## Audit
 
@@ -62,6 +64,7 @@
 | doNotUse | Indicates the user chose not to use the analysis. | Boolean | Yes | Default: false. |
 | addedInformation | Information given by the user in the re-evaluation. | String | No | 1 to 1000 characters; masked like the answers. |
 | reevaluationDate | Date and time of the last re-evaluation. | DateTime | No | Required if addedInformation exists. |
+| reevaluationSuggestions | Information the user could add to re-evaluate the clause, suggested by the GenAI. | String [0..3] | No | At most 3, each 1 to 120 characters; empty unless level is yellow or red. |
 
 ## LegalExcerpt
 
@@ -75,6 +78,10 @@
 | contractType | Contract type the excerpt applies to. | String | Yes | FK → ContractType.code. |
 | text | Text of the legal excerpt. | String | Yes | Cannot be empty. |
 | versionDate | Date of the excerpt version. | Date | Yes | YYYY-MM-DD format. |
+| diploma | Legal act the excerpt belongs to, shown with the legal reference. | String | Yes | 1 to 100 characters. |
+| artigo | Article number, shown with the legal reference. | String | Yes | Format "N.º" (e.g. "1038.º"); unique within the same diploma. |
+| epigrafe | Article heading, shown with the legal reference. | String | Yes | 1 to 150 characters; copied verbatim from the source. |
+| source | Source of the text, its consolidated version and the access date. | String | Yes | Cannot be empty; the access date uses the YYYY-MM-DD format. |
 
 ## Draft
 

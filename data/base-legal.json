@@ -1,0 +1,332 @@
+[
+  {
+    "id": "CC-1038",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1038.º",
+    "epigrafe": "Enumeração",
+    "text": "São obrigações do locatário: a) Pagar a renda ou aluguer; b) Facultar ao locador o exame da coisa locada; c) Não aplicar a coisa a fim diverso daqueles a que ela se destina; d) Não fazer dela uma utilização imprudente; e) Tolerar as reparações urgentes, bem como quaisquer obras ordenadas pela autoridade pública; f) Não proporcionar a outrem o gozo total ou parcial da coisa por meio de cessão onerosa ou gratuita da sua posição jurídica, sublocação ou comodato, excepto se a lei o permitir ou o locador o autorizar; g) Comunicar ao locador, dentro de quinze dias, a cedência do gozo da coisa por algum dos referidos títulos, quando permitida ou autorizada; h) Avisar imediatamente o locador, sempre que tenha conhecimento de vícios na coisa, ou saiba que a ameaça algum perigo ou que terceiros se arrogam direitos em relação a ela, desde que o facto seja ignorado pelo locador; i) Restituir a coisa locada findo o contrato.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1041",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1041.º",
+    "epigrafe": "Mora do locatário",
+    "text": "1 - Constituindo-se o locatário em mora, o locador tem o direito de exigir, além das rendas ou alugueres em atraso, uma indemnização igual a 20 /prct. do que for devido, salvo se o contrato for resolvido com base na falta de pagamento. 2. Cessa o direito à indemnização ou à resolução do contrato, se o locatário fizer cessar a mora no prazo de oito dias a contar do seu começo. 3. Enquanto não forem cumpridas as obrigações a que o n.º 1 se refere, o locador tem o direito de recusar o recebimento das rendas ou alugueres seguintes, os quais são considerados em dívida para todos os efeitos. 4. A recepção de novas rendas ou alugueres não priva o locador do direito à resolução do contrato ou à indemnização referida, com base nas prestações em mora. 5 - Caso exista fiança e o arrendatário não faça cessar a mora nos termos do n.º 2, o senhorio deve, nos 90 dias seguintes, notificar o fiador da mora e das quantias em dívida. 6 - O senhorio apenas pode exigir do fiador a satisfação dos seus direitos de crédito após efetuar a notificação prevista no número anterior. 7 - Em contratos sujeitos ao regime de arrendamento apoiado, o senhorio pode, no âmbito de acordo de regularização de dívida, reduzir ou dispensar a indemnização prevista no n.º 1, sem prejuízo do direito à resolução do contrato e à cobrança de juros de mora, em caso de incumprimento do acordo.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1074",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1074.º",
+    "epigrafe": "Obras",
+    "text": "1 - Cabe ao senhorio executar todas as obras de conservação, ordinárias ou extraordinárias, requeridas pelas leis vigentes ou pelo fim do contrato, salvo estipulação em contrário. 2 - O arrendatário apenas pode executar quaisquer obras quando o contrato o faculte ou quando seja autorizado, por escrito, pelo senhorio. 3 - Excetuam-se do disposto no número anterior as situações previstas no artigo 1036.º e no artigo 22.º-A do regime jurídico das obras em prédios arrendados, aprovado pelo Decreto-Lei n.º 157/2006, de 8 de agosto. 4 - (Revogado.) 5 - Salvo estipulação em contrário, o arrendatário tem direito, no final do contrato, a compensação pelas obras licitamente feitas, nos termos aplicáveis às benfeitorias realizadas por possuidor de boa fé.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1075",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1075.º",
+    "epigrafe": "Disposições gerais",
+    "text": "1 - A renda corresponde a uma prestação pecuniária periódica. 2 - Na falta de convenção em contrário, se as rendas estiverem em correspondência com os meses do calendário gregoriano, a primeira vencer-se-á no momento da celebração do contrato e cada uma das restantes no 1.º dia útil do mês imediatamente anterior àquele a que diga respeito.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1076",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1076.º",
+    "epigrafe": "Antecipação de rendas",
+    "text": "1 - O pagamento da renda pode ser antecipado, havendo acordo escrito, por período não superior a dois meses. 2 - As partes podem caucionar, por qualquer das formas legalmente previstas, o cumprimento das obrigações respetivas, até ao valor correspondente a duas rendas.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1077",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1077.º",
+    "epigrafe": "Actualização de rendas",
+    "text": "1 - As partes estipulam, por escrito, a possibilidade de actualização da renda e o respectivo regime. 2 - Na falta de estipulação, aplica-se o seguinte regime: a) A renda pode ser actualizada anualmente, de acordo com os coeficientes de actualização vigentes; b) A primeira actualização pode ser exigida um ano após o início da vigência do contrato e as seguintes, sucessivamente, um ano após a actualização anterior; c) O senhorio comunica, por escrito e com a antecedência mínima de 30 dias, o coeficiente de actualização e a nova renda dele resultante; d) A não actualização prejudica a recuperação dos aumentos não feitos, podendo, todavia, os coeficientes ser aplicados em anos posteriores, desde que não tenham passado mais de três anos sobre a data em que teria sido inicialmente possível a sua aplicação.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1078",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1078.º",
+    "epigrafe": "Encargos e despesas",
+    "text": "1 - As partes estipulam, por escrito, o regime dos encargos e despesas, aplicando-se, na falta de estipulação em contrário, o disposto nos números seguintes. 2 - Os encargos e despesas correntes respeitantes ao fornecimento de bens ou serviços relativos ao local arrendado correm por conta do arrendatário. 3 - No arrendamento de fracção autónoma, os encargos e despesas referentes à administração, conservação e fruição de partes comuns do edifício, bem como o pagamento de serviços de interesse comum, correm por conta do senhorio. 4 - Os encargos e despesas devem ser contratados em nome de quem for responsável pelo seu pagamento. 5 - Sendo o arrendatário responsável por um encargo ou despesa contratado em nome do senhorio, este apresenta, no prazo de um mês, o comprovativo do pagamento feito. 6 - No caso previsto no número anterior, a obrigação do arrendatário vence-se no final do mês seguinte ao da comunicação pelo senhorio, devendo ser cumprida simultaneamente com a renda subsequente. 7 - Se as partes acordarem uma quantia fixa mensal a pagar por conta dos encargos e despesas, os acertos são feitos semestralmente.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1083",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1083.º",
+    "epigrafe": "Fundamento da resolução",
+    "text": "1 - Qualquer das partes pode resolver o contrato, nos termos gerais de direito, com base em incumprimento pela outra parte. 2 - É fundamento de resolução o incumprimento que, pela sua gravidade ou consequências, torne inexigível à outra parte a manutenção do arrendamento, designadamente quanto à resolução pelo senhorio: a) A violação de regras de higiene, de sossego, de boa vizinhança ou de normas constantes do regulamento do condomínio; b) A utilização do prédio contrária à lei, aos bons costumes ou à ordem pública; c) O uso do prédio para fim diverso daquele a que se destina, ainda que a alteração do uso não implique maior desgaste ou desvalorização para o prédio; d) O não uso do locado por mais de um ano, salvo nos casos previstos no n.º 2 do artigo 1072.º; e) A cessão, total ou parcial, temporária ou permanente e onerosa ou gratuita, do gozo do prédio, quando ilícita, inválida ou ineficaz perante o senhorio. 3 - É inexigível ao senhorio a manutenção do arrendamento em caso de mora igual ou superior a três meses no pagamento da renda, encargos ou despesas que corram por conta do arrendatário ou de oposição por este à realização de obra ordenada por autoridade pública, sem prejuízo do disposto nos n.os 3 a 5 do artigo seguinte. 4 - É ainda inexigível ao senhorio a manutenção do arrendamento no caso de o arrendatário se constituir em mora superior a oito dias, no pagamento da renda, por mais de quatro vezes, seguidas ou interpoladas, num período de 12 meses, com referência a cada contrato, não sendo aplicável o disposto nos n.os 3 e 4 do artigo seguinte. 5 - É fundamento de resolução pelo arrendatário, designadamente, a não realização pelo senhorio de obras que a este caibam, quando tal omissão comprometa a habitabilidade do locado e, em geral, a aptidão deste para o uso previsto no contrato. 6 - No caso previsto no n.º 4, o senhorio apenas pode resolver o contrato se tiver informado o arrendatário, por carta registada com aviso de receção, após o terceiro atraso no pagamento da renda, de que é sua intenção pôr fim ao arrendamento naqueles termos.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1095",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1095.º",
+    "epigrafe": "Estipulação de prazo certo",
+    "text": "1 - O prazo deve constar de cláusula inserida no contrato. 2 - O prazo referido no número anterior não pode, contudo, ser inferior a um nem superior a 30 anos, considerando-se automaticamente ampliado ou reduzido aos referidos limites mínimo e máximo quando, respetivamente, fique aquém do primeiro ou ultrapasse o segundo. 3 - O limite mínimo previsto no número anterior não se aplica aos contratos para habitação não permanente ou para fins especiais transitórios, designadamente por motivos profissionais, de educação e formação ou turísticos, neles exarados. 4 - Por cada ano civil, e relativamente a cada fração ou prédio, apenas pode ser celebrado um contrato para fins especiais transitórios por motivos turísticos.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1096",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1096.º",
+    "epigrafe": "Renovação automática",
+    "text": "1 - Salvo estipulação em contrário, o contrato celebrado com prazo certo renova-se automaticamente no seu termo e por períodos sucessivos de igual duração ou de três anos se esta for inferior, sem prejuízo do disposto no número seguinte. 2 - Salvo estipulação em contrário, não há lugar a renovação automática nos contratos previstos n.º 3 do artigo anterior. 3 - Qualquer das partes pode opor-se à renovação, nos termos dos artigos seguintes.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1097",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1097.º",
+    "epigrafe": "Oposição à renovação deduzida pelo senhorio",
+    "text": "1 - O senhorio pode impedir a renovação automática do contrato mediante comunicação ao arrendatário com a antecedência mínima seguinte: a) 240 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a seis anos; b) 120 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a um ano e inferior a seis anos; c) 60 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a seis meses e inferior a um ano; d) Um terço do prazo de duração inicial do contrato ou da sua renovação, tratando-se de prazo inferior a seis meses. 2 - A antecedência a que se refere o número anterior reporta-se ao termo do prazo de duração inicial do contrato ou da sua renovação. 3 - A oposição à primeira renovação do contrato, por parte do senhorio, apenas produz efeitos decorridos três anos da celebração do mesmo, mantendo-se o contrato em vigor até essa data, sem prejuízo do disposto no número seguinte. 4 - Excetua-se do número anterior a necessidade de habitação pelo próprio ou pelos seus descendentes em 1.º grau, aplicando-se, com as devidas adaptações, o disposto no artigo 1102.º e nos n.os 1, 5 e 9 do artigo 1103.º",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CC-1098",
+    "contractType": "arrendamento",
+    "diploma": "Código Civil (Decreto-Lei n.º 47344/66, de 25 de novembro)",
+    "artigo": "1098.º",
+    "epigrafe": "Oposição à renovação ou denúncia pelo arrendatário",
+    "text": "1 - O arrendatário pode impedir a renovação automática do contrato mediante comunicação ao senhorio com a antecedência mínima seguinte: a) 120 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a seis anos; b) 90 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a um ano e inferior a seis anos; c) 60 dias, se o prazo de duração inicial do contrato ou da sua renovação for igual ou superior a seis meses e inferior a um ano; d) Um terço do prazo de duração inicial do contrato ou da sua renovação, tratando-se de prazo inferior a seis meses. 2 - A antecedência a que se refere o número anterior reporta-se ao termo do prazo de duração inicial do contrato ou da sua renovação. 3 - Sem prejuízo do disposto no número seguinte, decorrido um terço do prazo de duração inicial do contrato ou da sua renovação, o arrendatário pode denunciá-lo a todo o tempo, mediante comunicação ao senhorio com a antecedência mínima seguinte: a) 120 dias do termo pretendido do contrato, se o prazo deste for igual ou superior a um ano; b) 60 dias do termo pretendido do contrato, se o prazo deste for inferior a um ano. 4 - Quando o senhorio impedir a renovação automática do contrato, nos termos do artigo anterior, o arrendatário pode denunciá-lo a todo o tempo, mediante comunicação ao senhorio com uma antecedência não inferior a 30 dias do termo pretendido do contrato. 5 - A denúncia do contrato, nos termos dos n.os 3 e 4, produz efeitos no final de um mês do calendário gregoriano, a contar da comunicação. 6 - A inobservância da antecedência prevista nos números anteriores não obsta à cessação do contrato, mas obriga ao pagamento das rendas correspondentes ao período de pré-aviso em falta, exceto se resultar de desemprego involuntário, incapacidade permanente para o trabalho ou morte do arrendatário ou de pessoa que com este viva em economia comum há mais de um ano.",
+    "versionDate": "2026-06-23",
+    "source": "PGDL, versão consolidada até à Lei n.º 29/2026, consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-111",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "111.º",
+    "epigrafe": "Noção de período experimental",
+    "text": "1 - O período experimental corresponde ao tempo inicial de execução do contrato de trabalho, durante o qual as partes apreciam o interesse na sua manutenção. 2 - No decurso do período experimental, as partes devem agir de modo que possam apreciar o interesse na manutenção do contrato de trabalho. 3 - O período experimental pode ser excluído por acordo escrito entre as partes. 4 - Caso o empregador não cumpra o dever de comunicação previsto na alínea o) do n.º 3 do artigo 106.º no prazo previsto no n.º 4 do artigo 107.º, presume-se que as partes acordaram na exclusão do período experimental.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-112",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "112.º",
+    "epigrafe": "Duração do período experimental",
+    "text": "1 - No contrato de trabalho por tempo indeterminado, o período experimental tem a seguinte duração: a) 90 dias para a generalidade dos trabalhadores; b) 180 dias para trabalhadores que: i) Exerçam cargos de complexidade técnica, elevado grau de responsabilidade ou que pressuponham uma especial qualificação; ii) Desempenhem funções de confiança; iii) Estejam à procura de primeiro emprego e desempregados de longa duração; c) 240 dias para trabalhador que exerça cargo de direcção ou quadro superior. 2 - No contrato de trabalho a termo, o período experimental tem a seguinte duração: a) 30 dias em caso de contrato com duração igual ou superior a seis meses; b) 15 dias em caso de contrato a termo certo com duração inferior a seis meses ou de contrato a termo incerto cuja duração previsível não ultrapasse aquele limite. 3 - No contrato em comissão de serviço, a existência de período experimental depende de estipulação expressa no acordo, não podendo exceder 180 dias. 4 - O período experimental, de acordo com qualquer dos números anteriores, é reduzido ou excluído, consoante a duração de anterior contrato a termo para a mesma atividade, de contrato de trabalho temporário executado no mesmo posto de trabalho, de contrato de prestação de serviços para o mesmo objeto, ou ainda de estágio profissional para a mesma atividade, tenha sido inferior ou igual ou superior à duração daquele, desde que em qualquer dos casos sejam celebrados pelo mesmo empregador. 5 - O período experimental previsto na subalínea iii) da alínea b) do n.º 1 é reduzido ou excluído consoante a duração de anterior contrato de trabalho a termo, celebrado com empregador diferente, tenha sido igual ou superior a 90 dias. 6 - O período experimental é reduzido ou excluído consoante a duração do estágio profissional com avaliação positiva, para a mesma atividade e empregador diferente, tenha sido igual ou superior a 90 dias, nos últimos 12 meses. 7 - A duração do período experimental pode ser reduzida por instrumento de regulamentação colectiva de trabalho ou por acordo escrito entre partes. 8 - A antiguidade do trabalhador conta-se desde o início do período experimental.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-113",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "113.º",
+    "epigrafe": "Contagem do período experimental",
+    "text": "1 - O período experimental conta a partir do início da execução da prestação do trabalhador, compreendendo acção de formação determinada pelo empregador, na parte em que não exceda metade da duração daquele período. 2 - Não são considerados na contagem os dias de falta, ainda que justificada, de licença, de dispensa ou de suspensão do contrato.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-114",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "114.º",
+    "epigrafe": "Denúncia do contrato durante o período experimental",
+    "text": "1 - Durante o período experimental, salvo acordo escrito em contrário, qualquer das partes pode denunciar o contrato sem aviso prévio e invocação de justa causa, nem direito a indemnização. 2 - Tendo o período experimental durado mais de 60 dias, a denúncia do contrato por parte do empregador depende de aviso prévio de sete dias. 3 - Tendo o período experimental durado mais de 120 dias, a denúncia do contrato por parte do empregador depende de aviso prévio de 30 dias. 4 - O não cumprimento, total ou parcial, do período de aviso prévio previsto nos n.os 2 e 3 determina o pagamento da retribuição correspondente ao aviso prévio em falta. 5 - O empregador deve comunicar, no prazo de cinco dias úteis a contar da data da denúncia, à entidade com competência na área da igualdade de oportunidades entre homens e mulheres a denúncia do contrato de trabalho durante o período experimental sempre que estiver em causa uma trabalhadora grávida, puérpera ou lactante ou um trabalhador no gozo de licença parental, bem como no caso de trabalhador cuidador. 6 - O empregador deve comunicar ao serviço com competência inspetiva do ministério responsável pela área laboral, mediante formulário eletrónico, a denúncia de contrato durante o período experimental relativamente aos trabalhadores abrangidos na subalínea iii) da alínea b) do n.º 1 do artigo 112.º, nos 15 dias posteriores à denúncia do contrato de trabalho. 7 - É ilícita a denúncia que constitua abuso do direito, a apreciar nos termos gerais. 8 - O caráter abusivo da denúncia só pode ser declarado pelos tribunais judiciais, aplicando-se à denúncia abusiva os efeitos previstos nos n.os 1 e 3 do artigo 389.º e nos artigos 390.º, 391.º e 392.º, com as necessárias adaptações. 9 - Constitui contraordenação grave a violação do disposto nos n.os 5 e 6.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-129",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "129.º",
+    "epigrafe": "Garantias do trabalhador",
+    "text": "1 - É proibido ao empregador: a) Opor-se, por qualquer forma, a que o trabalhador exerça os seus direitos, bem como despedi-lo, aplicar-lhe outra sanção, ou tratá-lo desfavoravelmente por causa desse exercício; b) Obstar injustificadamente à prestação efectiva de trabalho; c) Exercer pressão sobre o trabalhador para que actue no sentido de influir desfavoravelmente nas condições de trabalho dele ou dos companheiros; d) Diminuir a retribuição, salvo nos casos previstos neste Código ou em instrumento de regulamentação colectiva de trabalho; e) Mudar o trabalhador para categoria inferior, salvo nos casos previstos neste Código; f) Transferir o trabalhador para outro local de trabalho, salvo nos casos previstos neste Código ou em instrumento de regulamentação colectiva de trabalho, ou ainda quando haja acordo; g) Ceder trabalhador para utilização de terceiro, salvo nos casos previstos neste Código ou em instrumento de regulamentação colectiva de trabalho; h) Obrigar o trabalhador a adquirir bens ou serviços a ele próprio ou a pessoa por ele indicada; i) Explorar, com fim lucrativo, cantina, refeitório, economato ou outro estabelecimento directamente relacionado com o trabalho, para fornecimento de bens ou prestação de serviços aos seus trabalhadores; j) Fazer cessar o contrato e readmitir o trabalhador, mesmo com o seu acordo, com o propósito de o prejudicar em direito ou garantia decorrente da antiguidade. k) Obstar a que o trabalhador exerça outra atividade profissional, salvo com base em fundamentos objetivos, designadamente segurança e saúde ou sigilo profissional, ou tratá-lo desfavoravelmente por causa desse exercício. 2 - O disposto na alínea k) do número anterior não isenta o trabalhador do dever de lealdade previsto na alínea f) do n.º 1 do artigo anterior nem do disposto em legislação especial quanto a impedimentos e incompatibilidades. 3 - Constitui contra-ordenação muito grave a violação do disposto neste artigo.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-136",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "136.º",
+    "epigrafe": "Pacto de não concorrência",
+    "text": "1 - É nula a cláusula de contrato de trabalho ou de instrumento de regulamentação colectiva de trabalho que, por qualquer forma, possa prejudicar o exercício da liberdade de trabalho após a cessação do contrato. 2 - É lícita a limitação da actividade do trabalhador durante o período máximo de dois anos subsequente à cessação do contrato de trabalho, nas seguintes condições: a) Constar de acordo escrito, nomeadamente de contrato de trabalho ou de revogação deste; b) Tratar-se de actividade cujo exercício possa causar prejuízo ao empregador; c) Atribuir ao trabalhador, durante o período de limitação da actividade, uma compensação que pode ser reduzida equitativamente quando o empregador tiver realizado despesas avultadas com a sua formação profissional. 3 - Em caso de despedimento declarado ilícito ou de resolução com justa causa pelo trabalhador com fundamento em acto ilícito do empregador, a compensação a que se refere a alínea c) do número anterior é elevada até ao valor da retribuição base à data da cessação do contrato, sob pena de não poder ser invocada a limitação da actividade prevista na cláusula de não concorrência. 4 - São deduzidas do montante da compensação referida no número anterior as importâncias auferidas pelo trabalhador no exercício de outra actividade profissional, iniciada após a cessação do contrato de trabalho, até ao valor decorrente da aplicação da alínea c) do n.º 2. 5 - Tratando-se de trabalhador afecto ao exercício de actividade cuja natureza suponha especial relação de confiança ou que tenha acesso a informação particularmente sensível no plano da concorrência, a limitação a que se refere o n.º 2 pode durar até três anos.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-140",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "140.º",
+    "epigrafe": "Admissibilidade de contrato de trabalho a termo resolutivo",
+    "text": "1 - O contrato de trabalho a termo resolutivo só pode ser celebrado para a satisfação de necessidades temporárias, objetivamente definidas pela entidade empregadora e apenas pelo período estritamente necessário à satisfação dessas necessidades. 2 - Considera-se, nomeadamente, necessidade temporária da empresa: a) Substituição directa ou indirecta de trabalhador ausente ou que, por qualquer motivo, se encontre temporariamente impedido de trabalhar; b) Substituição directa ou indirecta de trabalhador em relação ao qual esteja pendente em juízo acção de apreciação da licitude de despedimento; c) Substituição directa ou indirecta de trabalhador em situação de licença sem retribuição; d) Substituição de trabalhador a tempo completo que passe a prestar trabalho a tempo parcial por período determinado; e) Actividade sazonal ou outra cujo ciclo anual de produção apresente irregularidades decorrentes da natureza estrutural do respectivo mercado, incluindo o abastecimento de matéria-prima; f) Acréscimo excepcional de actividade da empresa; g) Execução de tarefa ocasional ou serviço determinado precisamente definido e não duradouro; h) Execução de obra, projecto ou outra actividade definida e temporária, incluindo a execução, direcção ou fiscalização de trabalhos de construção civil, obras públicas, montagens e reparações industriais, em regime de empreitada ou em administração directa, bem como os respectivos projectos ou outra actividade complementar de controlo e acompanhamento. 3 - Sem prejuízo do disposto no n.º 1, só pode ser celebrado contrato de trabalho a termo incerto em situação referida em qualquer das alíneas a) a c) ou e) a h) do número anterior. 4 - Além das situações previstas no n.º 1, pode ser celebrado contrato de trabalho a termo certo para: a) Lançamento de nova atividade de duração incerta, bem como início do funcionamento de empresa ou de estabelecimento pertencente a empresa com menos de 250 trabalhadores, nos dois anos posteriores a qualquer um desses factos; b) Contratação de trabalhador em situação de desemprego de muito longa duração. 5 - Cabe ao empregador a prova dos factos que justificam a celebração de contrato de trabalho a termo. 6 - Constitui contra-ordenação muito grave a violação do disposto em qualquer dos n.os 1 a 4.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-141",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "141.º",
+    "epigrafe": "Forma e conteúdo de contrato de trabalho a termo",
+    "text": "1 - O contrato de trabalho a termo está sujeito a forma escrita e deve conter: a) Identificação, assinaturas e domicílio ou sede das partes; b) Actividade do trabalhador e correspondente retribuição; c) Local e período normal de trabalho; d) Data de início do trabalho; e) Indicação do termo estipulado, ou da duração previsível do contrato, e do respetivo motivo justificativo, consoante se trate, respetivamente, de contrato a termo certo ou incerto; f) Datas de celebração do contrato e, sendo a termo certo, da respectiva cessação. 2 - Na falta da referência exigida pela alínea d) do número anterior, considera-se que o contrato tem início na data da sua celebração. 3 - Para efeitos da alínea e) do n.º 1, a indicação do motivo justificativo do termo deve ser feita com menção expressa dos factos que o integram, devendo estabelecer-se a relação entre a justificação invocada e o termo estipulado. 4 - Constitui contra-ordenação grave a violação do disposto na alínea e) do n.º 1 ou no n.º 3.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-142",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "142.º",
+    "epigrafe": "Casos especiais de contrato de trabalho de muito curta duração",
+    "text": "1 - O contrato de trabalho para fazer face a acréscimo excecional e substancial da atividade de empresa cujo ciclo anual apresente irregularidades decorrentes do respetivo mercado ou de natureza estrutural que não seja passível de assegurar pela sua estrutura permanente, nomeadamente em atividade sazonal no setor agrícola ou do turismo, de duração não superior a 35 dias, não está sujeito a forma escrita, devendo o empregador comunicar a sua celebração e o local de trabalho ao serviço competente da segurança social, mediante formulário eletrónico que contém os elementos referidos nas alíneas a), b) e d) do n.º 1 do artigo anterior. 2 - Nos casos previstos no número anterior, a duração total de contratos de trabalho a termo celebrados entre o mesmo trabalhador e empregador não pode exceder 70 dias de trabalho no ano civil. 3 - Em caso de violação do disposto em qualquer dos números anteriores, o contrato considera-se celebrado pelo prazo de seis meses, contando-se neste prazo a duração de contratos anteriores celebrados ao abrigo dos mesmos preceitos. 4 - Constitui contraordenação leve a violação do dever de comunicação previsto no n.º 1.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-143",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "143.º",
+    "epigrafe": "Sucessão de contrato de trabalho a termo",
+    "text": "1 - A cessação de contrato de trabalho a termo, por motivo não imputável ao trabalhador, impede nova admissão ou afetação de trabalhador através de contrato de trabalho a termo ou de trabalho temporário cuja execução se concretize no mesmo posto de trabalho ou atividade profissional, ou ainda de contrato de prestação de serviços para o mesmo objeto ou atividade, celebrado com o mesmo empregador ou sociedade que com este se encontre em relação de domínio ou de grupo, ou mantenha estruturas organizativas comuns, antes de decorrido um período de tempo equivalente a um terço da duração do contrato, incluindo renovações. 2 - O disposto no número anterior não é aplicável nos seguintes casos: a) Nova ausência do trabalhador substituído, quando o contrato de trabalho a termo tenha sido celebrado para a sua substituição; b) Acréscimo excepcional da actividade da empresa, após a cessação do contrato; c) Actividade sazonal; d) (Revogada). 3 - Constitui contra-ordenação grave a violação do disposto no n.º 1.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-144",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "144.º",
+    "epigrafe": "Informações relativas a contrato de trabalho a termo",
+    "text": "1 - O empregador deve comunicar a celebração de contrato de trabalho a termo, com indicação do respectivo motivo justificativo, bem como a cessação do mesmo à comissão de trabalhadores e à associação sindical em que o trabalhador esteja filiado, no prazo de cinco dias úteis. 2 - O empregador deve comunicar, nos termos previstos em portaria do ministro responsável pela área laboral, ao serviço com competência inspectiva do ministério responsável pela área laboral os elementos a que se refere o número anterior. 3 - O empregador deve comunicar à entidade com competência na área da igualdade de oportunidades entre homens e mulheres, com a antecedência mínima de cinco dias úteis a contar da data do aviso prévio, o motivo da não renovação de contrato de trabalho a termo sempre que estiver em causa uma trabalhadora grávida, puérpera ou lactante, ou um trabalhador no gozo de licença parental, ou um trabalhador cuidador. 4 - O empregador deve afixar informação relativa à existência de postos de trabalho permanentes que estejam disponíveis na empresa ou estabelecimento. 5 - Constitui contraordenação leve a violação do disposto nos n.os 1, 2 e 4 e contraordenação grave a violação do disposto no n.º 3.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-145",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "145.º",
+    "epigrafe": "Preferência na admissão",
+    "text": "1 - Até 30 dias após a cessação do contrato, o trabalhador tem, em igualdade de condições, preferência na celebração de contrato sem termo, sempre que o empregador proceda a recrutamento externo para o exercício de funções idênticas àquelas para que foi contratado. 2 - A violação do disposto no número anterior obriga o empregador a indemnizar o trabalhador no valor correspondente a três meses de retribuição base. 3 - Cabe ao trabalhador alegar a violação da preferência prevista no n.º 1 e ao empregador a prova do cumprimento do disposto nesse preceito. 4 - Constitui contra-ordenação grave a violação do disposto no n.º 1.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-146",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "146.º",
+    "epigrafe": "Igualdade de tratamento no âmbito de contrato a termo",
+    "text": "1 - O trabalhador contratado a termo tem os mesmos direitos e está adstrito aos mesmos deveres de trabalhador permanente em situação comparável, salvo se razões objectivas justificarem tratamento diferenciado. 2 - Os trabalhadores contratados a termo são considerados, para efeitos da determinação das obrigações sociais relacionadas com o número de trabalhadores, com base na média dos existentes na empresa no final de cada mês do ano civil anterior.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-147",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "147.º",
+    "epigrafe": "Contrato de trabalho sem termo",
+    "text": "1 - Considera-se sem termo o contrato de trabalho: a) Em que a estipulação de termo tenha por fim iludir as disposições que regulam o contrato sem termo; b) Celebrado fora dos casos previstos nos n.os 1, 3 ou 4 do artigo 140.º; c) Em que falte a redução a escrito, a identificação ou a assinatura das partes, ou, simultaneamente, as datas de celebração do contrato e de início do trabalho, bem como aquele em que se omitam ou sejam insuficientes as referências ao termo e ao motivo justificativo; d) Celebrado em violação do disposto no n.º 1 do artigo 143.º 2 - Converte-se em contrato de trabalho sem termo: a) Aquele cuja renovação tenha sido feita em violação do disposto no artigo 149.º; b) Aquele em que seja excedido o prazo de duração ou o número de renovações a que se refere o artigo seguinte; c) O celebrado a termo incerto, quando o trabalhador permaneça em actividade após a data de caducidade indicada na comunicação do empregador ou, na falta desta, decorridos 15 dias após a verificação do termo. 3 - Em situação referida no n.º 1 ou 2, a antiguidade do trabalhador conta-se desde o início da prestação de trabalho, excepto em situação a que se refere a alínea d) do n.º 1, em que compreende o tempo de trabalho prestado em cumprimento dos contratos sucessivos.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-148",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "148.º",
+    "epigrafe": "Duração de contrato de trabalho a termo",
+    "text": "1 - A duração do contrato de trabalho a termo certo não pode ser superior a dois anos. 2 - O contrato de trabalho a termo certo só pode ser celebrado por prazo inferior a seis meses em situação prevista em qualquer das alíneas a) a g) do n.º 2 do artigo 140.º, não podendo a duração ser inferior à prevista para a tarefa ou serviço a realizar. 3 - Em caso de violação do disposto na primeira parte do número anterior, o contrato considera-se celebrado pelo prazo de seis meses desde que corresponda à satisfação de necessidades temporárias da empresa. 4 - Na situação prevista na alínea a) do n.º 4 do artigo 140.º, a duração do contrato de trabalho a termo certo não pode exceder os dois anos posteriores ao início do motivo justificativo. 5 - A duração do contrato de trabalho a termo incerto não pode ser superior a quatro anos. 6 - É incluída no cômputo do limite referido no n.º 1 a duração de contratos de trabalho a termo ou de trabalho temporário cuja execução se concretiza no mesmo posto de trabalho, bem como de contrato de prestação de serviço para o mesmo objeto, entre o trabalhador e o mesmo empregador ou sociedades que com este se encontrem em relação de domínio ou de grupo ou mantenham estruturas organizativas comuns.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-149",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "149.º",
+    "epigrafe": "Renovação de contrato de trabalho a termo certo",
+    "text": "1 - As partes podem acordar que o contrato de trabalho a termo certo não fica sujeito a renovação. 2 - Na ausência de estipulação a que se refere o número anterior e de declaração de qualquer das partes que o faça cessar, o contrato renova-se no final do termo, por igual período se outro não for acordado pelas partes. 3 - A renovação do contrato está sujeita à verificação da sua admissibilidade, nos termos previstos para a sua celebração, bem como a iguais requisitos de forma no caso de se estipular período diferente. 4 - O contrato de trabalho a termo certo pode ser renovado até três vezes e a duração total das renovações não pode exceder a do período inicial daquele. 5 - Considera-se como único contrato aquele que seja objecto de renovação.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-203",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "203.º",
+    "epigrafe": "Limites máximos do período normal de trabalho",
+    "text": "1 - O período normal de trabalho não pode exceder oito horas por dia e quarenta horas por semana. 2 - O período normal de trabalho diário de trabalhador que preste trabalho exclusivamente em dias de descanso semanal da generalidade dos trabalhadores da empresa ou estabelecimento pode ser aumentado até quatro horas diárias, sem prejuízo do disposto em instrumento de regulamentação colectiva de trabalho. 3 - Há tolerância de quinze minutos para transacções, operações ou outras tarefas começadas e não acabadas na hora estabelecida para o termo do período normal de trabalho diário, tendo tal tolerância carácter excepcional e devendo o acréscimo de trabalho ser pago ao perfazer quatro horas ou no termo do ano civil. 4 - Os limites máximos do período normal de trabalho podem ser reduzidos por instrumento de regulamentação colectiva de trabalho, não podendo daí resultar diminuição da retribuição dos trabalhadores. 5 - Constitui contra-ordenação grave a violação do disposto neste artigo.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-238",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "238.º",
+    "epigrafe": "Duração do período de férias",
+    "text": "1 - O período anual de férias tem a duração mínima de 22 dias úteis. 2 - Para efeitos de férias, são úteis os dias da semana de segunda-feira a sexta-feira, com excepção de feriados. 3 - Caso os dias de descanso do trabalhador coincidam com dias úteis, são considerados para efeitos do cálculo dos dias de férias, em substituição daqueles, os sábados e os domingos que não sejam feriados. 4 - (Revogado). 5 - O trabalhador pode renunciar ao gozo de dias de férias que excedam 20 dias úteis, ou a correspondente proporção no caso de férias no ano de admissão, sem redução da retribuição e do subsídio relativos ao período de férias vencido, que cumulam com a retribuição do trabalho prestado nesses dias. 6 - Constitui contraordenação grave a violação do disposto nos n.os 1 e 5.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-263",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "263.º",
+    "epigrafe": "Subsídio de Natal",
+    "text": "1 - O trabalhador tem direito a subsídio de Natal de valor igual a um mês de retribuição, que deve ser pago até 15 de Dezembro de cada ano. 2 - O valor do subsídio de Natal é proporcional ao tempo de serviço prestado no ano civil, nas seguintes situações: a) No ano de admissão do trabalhador; b) No ano de cessação do contrato de trabalho; c) Em caso de suspensão de contrato de trabalho por facto respeitante ao trabalhador. 3 - Constitui contra-ordenação muito grave a violação do disposto neste artigo.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-264",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "264.º",
+    "epigrafe": "Retribuição do período de férias e subsídio",
+    "text": "1 - A retribuição do período de férias corresponde à que o trabalhador receberia se estivesse em serviço efectivo. 2 - Além da retribuição mencionada no número anterior, o trabalhador tem direito a subsídio de férias, compreendendo a retribuição base e outras prestações retributivas que sejam contrapartida do modo específico da execução do trabalho, correspondentes à duração mínima das férias. 3 - Salvo acordo escrito em contrário, o subsídio de férias deve ser pago antes do início do período de férias e proporcionalmente em caso de gozo interpolado de férias. 4 - Constitui contra-ordenação muito grave a violação do disposto neste artigo.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  },
+  {
+    "id": "CT-400",
+    "contractType": "trabalho",
+    "diploma": "Código do Trabalho (Lei n.º 7/2009, de 12 de fevereiro)",
+    "artigo": "400.º",
+    "epigrafe": "Denúncia com aviso prévio",
+    "text": "1 - O trabalhador pode denunciar o contrato independentemente de justa causa, mediante comunicação ao empregador, por escrito, com a antecedência mínima de 30 ou 60 dias, conforme tenha, respectivamente, até dois anos ou mais de dois anos de antiguidade. 2 - O instrumento de regulamentação colectiva de trabalho e o contrato de trabalho podem aumentar o prazo de aviso prévio até seis meses, relativamente a trabalhador que ocupe cargo de administração ou direcção, ou com funções de representação ou de responsabilidade. 3 - No caso de contrato de trabalho a termo, a denúncia pode ser feita com a antecedência mínima de 30 ou 15 dias, consoante a duração do contrato seja de pelo menos seis meses ou inferior. 4 - No caso de contrato a termo incerto, para efeito do prazo de aviso prévio a que se refere o número anterior, atende-se à duração do contrato já decorrida. 5 - É aplicável à denúncia o disposto no n.º 4 do artigo 395.º 6 - O trabalhador a quem tenha sido reconhecido o estatuto de vítima de violência doméstica, nos termos de legislação específica, fica dispensado do cumprimento do aviso prévio previsto nos números anteriores.",
+    "versionDate": "2025-03-27",
+    "source": "Diário da República, versão consolidada (data da última alteração: 2025-03-27), consultado em 2026-11-27"
+  }
+]

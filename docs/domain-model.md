@@ -47,6 +47,7 @@ DR-01 to DR-17
 | EvaluatedClause | doNotUse | Boolean | Yes | No | Indicates the user chose not to use the analysis. |
 | EvaluatedClause | addedInformation | String | No | No | Information given by the user in the re-evaluation. |
 | EvaluatedClause | reevaluationDate | DateTime | No | No | Date and time of the last re-evaluation. |
+| EvaluatedClause | reevaluationSuggestions | String \[0..3\] | No | No | Information the user could add to re-evaluate the clause, suggested by the GenAI. |
 | LegalExcerpt | id | String | Yes | Yes | Excerpt identifier in the legal base. |
 | LegalExcerpt | text | String | Yes | No | Text of the legal excerpt. |
 | LegalExcerpt | versionDate | Date | Yes | No | Date of the excerpt version. |
@@ -92,6 +93,7 @@ classDiagram
     doNotUse: Boolean
     addedInformation: String
     reevaluationDate: DateTime
+    reevaluationSuggestions: String[0..3]
   }
   class LegalExcerpt {
     id: String

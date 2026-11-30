@@ -73,9 +73,41 @@ The app runs at `http://localhost:3000`.
 | `GEMINI_API_KEY` | Gemini API key |
 | `GEMINI_MODEL` | Gemini model to use |
 | `SIMULAR_FALHA_IAG` | `true` to simulate an AI failure |
-| `PORT` | Server port (default 3000) |
+| `PORT` | Server port (default 3000; Render sets it) |
 
+### Commands
 
+| Command | What it does |
+|---|---|
+| `npm run dev` | App and API on one port, with hot reload (Express + Vite) |
+| `npm run build` | Production build of the app (`dist/`, including the service worker) and the server (`dist-server/`) |
+| `npm start` | Production server: the built app and the API on `PORT` |
+| `npm test` | All tests |
+| `npm run teste:gemini` | One test call to Gemini with the `.env` settings |
+
+## Deploy (Docker, Render)
+
+The app runs in a single container: Express serves the built app and the API on `PORT`.
+
+```bash
+docker build -t bymyself .
+docker run --rm -p 3000:3000 -e GEMINI_API_KEY=... -e GEMINI_MODEL=gemini-3.5-flash-lite bymyself
+```
+
+On Render, create a **Web Service** with the **Docker** runtime (Frankfurt region) and set:
+
+- Environment variables: `GEMINI_API_KEY`, `GEMINI_MODEL` and, if needed, `SIMULAR_FALHA_IAG`. Render sets `PORT`.
+- Health Check Path: `/api/saude` (returns `{ "estado": "ok" }` without calling Gemini).
+
+The key is only read at run time and never built into the image (`.env` is excluded by `.dockerignore`). The container serves plain HTTP; Render's proxy provides HTTPS (TLS 1.2 or later, NFR-18), and the app trusts exactly one proxy for the per-client limit (NFR-19).
+
+After the first visit, a service worker keeps the app's files on the device so saved reports open without internet (RNF02). Each build has its own cache, and `index.html` is always fetched from the network first, so a new deploy reaches users as soon as they are online.
+
+## Not implemented
+
+| Requirement | What is missing |
+|---|---|
+| NFR-20 | Alert when the API error rate exceeds 5% in 5 minutes. API errors are logged without user content, but no alert is raised. |
 
 ## Repository structure
 
@@ -83,7 +115,12 @@ The app runs at `http://localhost:3000`.
 docs/         Specification (SRS, domain model, data dictionary, NFR, PRD)
 legislacao/   Civil Code and Labour Code (consolidated versions)
 data/         Legal base used by the AI
-src/          Application code
+src/          App (React): screens, API client, on-device storage (IndexedDB)
+server/       ByMyself API (Express): context, Gemini calls, validation; serves the built app
+sw/           Service worker for offline use (built into dist/sw.js)
+scripts/      Generates the app's read-only legal references from data/
+tests/        API, validation, storage, screens, service worker
+Dockerfile    Single-container image (Render)
 CLAUDE.md     Development rules for the AI coding agent
 ```
 
