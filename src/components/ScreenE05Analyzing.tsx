@@ -91,7 +91,7 @@ export const ScreenE05Analyzing: React.FC<ScreenE05AnalyzingProps> = ({
                     ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900'
                     : isCurrent
                     ? 'bg-white border-teal-300 text-teal-900 shadow-xs'
-                    : 'bg-slate-100/60 border-slate-200 text-slate-400'
+                    : 'bg-slate-100/60 border-slate-200 text-slate-600'
                 }`}
               >
                 {isDone ? (
@@ -108,7 +108,7 @@ export const ScreenE05Analyzing: React.FC<ScreenE05AnalyzingProps> = ({
         </div>
       )}
 
-      <div className="mt-8 flex items-center gap-1.5 text-[11px] text-slate-400">
+      <div className="mt-8 flex items-center gap-1.5 text-[11px] text-slate-500">
         <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
         <span>Garantia de privacidade: nenhum documento foi transferido</span>
       </div>

@@ -4,6 +4,7 @@ import { ContractType, InterviewAnswer } from '../types';
 import { ErroApi, pedirPergunta, type RespostaPergunta } from '../api/client';
 import { checkAndMaskSensitiveData } from '../utils/maskSensitiveData';
 import { MaskedTextConfirmModal } from './MaskedTextConfirmModal';
+import { useDialog } from '../utils/useDialog';
 import { RequestErrorBox } from './RequestErrorBox';
 
 export const MAX_PERGUNTAS = 12; // RNF08, NFR-06
@@ -156,7 +157,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             >
               Sair
             </button>
-            <span className="text-slate-300">|</span>
+            <span className="text-slate-300" aria-hidden="true">|</span>
             <span className="text-xs font-bold text-teal-800">
               Pergunta {Math.min(questionNumber, MAX_PERGUNTAS)} de {MAX_PERGUNTAS}
             </span>
@@ -197,7 +198,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
                 <div className="w-4 h-4 rounded-full bg-teal-600 text-white flex items-center justify-center text-[9px] font-bold">
                   BM
                 </div>
-                <span className="text-[10px] font-semibold text-slate-500">Assistente ByMyself</span>
+                <span className="text-[10px] font-semibold text-slate-500">Assistente ByMyself (IA)</span>
                 {msg.questionNumber && (
                   <span className="text-[10px] text-teal-700 font-bold bg-teal-50 px-1.5 rounded border border-teal-200">
                     {msg.questionNumber}/{MAX_PERGUNTAS}
@@ -219,7 +220,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
                       <HelpCircle className="w-3.5 h-3.5" />
                       <span>Não percebi</span>
                     </button>
-                    <span className="text-[10px] text-slate-400">Explicação simples e exemplo</span>
+                    <span className="text-[10px] text-slate-500">Explicação simples e exemplo</span>
                   </div>
                 )}
               </div>
@@ -292,7 +293,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
               }}
               disabled={!canAnswer}
               placeholder="Escreve por palavras tuas..."
-              className="flex-1 min-h-[42px] px-3.5 bg-slate-100 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 border border-transparent focus:border-teal-600"
+              className="flex-1 min-h-[42px] px-3.5 bg-slate-100 rounded-xl text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-teal-600/30 border border-transparent focus:border-teal-600"
             />
             <button
               type="submit"
@@ -303,7 +304,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
               <Send className="w-4 h-4" />
             </button>
           </form>
-          <p className="text-[10px] text-slate-400 text-right mt-1">
+          <p className="text-[10px] text-slate-500 text-right mt-1">
             {inputText.length}/{MAX_CARATERES_RESPOSTA} carateres
           </p>
         </div>
@@ -312,7 +313,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
       {/* "Não percebi": explanation and example from the API (RF03.2) */}
       {showHelp && question && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div role="dialog" aria-modal="true" aria-label="Explicação da pergunta" className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200">
+          <HelpDialog onClose={() => setShowHelp(false)} className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5 text-teal-800 font-bold text-xs">
                 <HelpCircle className="w-4 h-4 text-teal-600" />
@@ -322,7 +323,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
                 type="button"
                 onClick={() => setShowHelp(false)}
                 aria-label="Fechar"
-                className="p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 rounded-md text-slate-500 hover:text-slate-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -344,7 +345,7 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
             >
               Percebido! Voltar à resposta
             </button>
-          </div>
+          </HelpDialog>
         </div>
       )}
 
@@ -364,6 +365,20 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
           }}
         />
       )}
+    </div>
+  );
+};
+
+/** RF03.2 "Não percebi" dialog with the shared keyboard behaviour (Escape closes). */
+const HelpDialog: React.FC<{ onClose: () => void; className: string; children: React.ReactNode }> = ({
+  onClose,
+  className,
+  children,
+}) => {
+  const ref = useDialog(onClose);
+  return (
+    <div ref={ref} role="dialog" aria-modal="true" aria-label="Explicação da pergunta" className={className}>
+      {children}
     </div>
   );
 };

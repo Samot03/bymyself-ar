@@ -35,7 +35,7 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
         </div>
 
         {/* Hero Card */}
-        <div className="bg-gradient-to-br from-teal-700 to-teal-900 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden">
+        <div className="bg-gradient-to-br from-teal-800 to-teal-900 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden">
           <div className="absolute top-0 right-0 -mr-6 -mt-6 w-28 h-28 bg-teal-500/20 rounded-full blur-xl pointer-events-none" />
           
           <div className="flex items-center gap-1.5 text-xs text-teal-200 font-medium mb-2">
@@ -47,7 +47,7 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
             Compreende e negocia o teu contrato sem medos.
           </h2>
 
-          <p className="text-xs text-teal-100/90 leading-relaxed mb-4">
+          <p className="text-xs text-teal-100 leading-relaxed mb-4">
             Responde a perguntas simples no chat. Identificamos cláusulas arriscadas, explicamos a lei em português claro e preparamos uma minuta educada para pedires alterações.
           </p>
 

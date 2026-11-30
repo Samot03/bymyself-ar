@@ -1,5 +1,6 @@
 import React from 'react';
 import { Check, ShieldAlert } from 'lucide-react';
+import { useDialog } from '../utils/useDialog';
 
 interface MaskedTextConfirmModalProps {
   maskedText: string;
@@ -14,9 +15,12 @@ export const MaskedTextConfirmModal: React.FC<MaskedTextConfirmModalProps> = ({
   detectedTypes,
   onConfirm,
   onEdit,
-}) => (
+}) => {
+  const ref = useDialog(onEdit);
+  return (
   <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
     <div
+      ref={ref}
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-dados-pessoais"
@@ -65,4 +69,5 @@ export const MaskedTextConfirmModal: React.FC<MaskedTextConfirmModalProps> = ({
       </div>
     </div>
   </div>
-);
+  );
+};

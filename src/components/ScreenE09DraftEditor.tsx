@@ -76,6 +76,9 @@ export const ScreenE09DraftEditor: React.FC<ScreenE09DraftEditorProps> = ({ draf
           </p>
         </div>
 
+        {/* NFR-13: the draft is AI-generated */}
+        <p className="text-[11px] font-medium text-slate-700 px-1">Conteúdo gerado por inteligência artificial.</p>
+
         {/* Decision E: placeholders instead of personal data */}
         <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2 text-[11px] text-amber-900">
           <Info className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />

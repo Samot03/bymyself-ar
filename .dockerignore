@@ -1,0 +1,22 @@
+# Secrets never enter the image (NFR-08)
+.env
+.env.*
+!.env.example
+
+# Installed and built on the image itself
+node_modules
+dist
+dist-server
+
+# Not needed to build or run the app
+.git
+.gitignore
+.claude
+.vscode
+.idea
+coverage
+tests
+legislacao
+*.log
+Dockerfile
+.dockerignore

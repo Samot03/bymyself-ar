@@ -11,6 +11,7 @@ import {
   Sparkles,
   ToggleLeft,
   ToggleRight,
+  ShieldAlert,
 } from 'lucide-react';
 import { Clause, ContractType, RiskLevel } from '../types';
 import { ErroApi, formatarReferencia, pedirReavaliacao, ROTULO_NIVEL } from '../api/client';
@@ -200,7 +201,7 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
         {/* Current status card */}
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
               Nível Atual
             </span>
             {currentClause.reevaluated && (
@@ -253,6 +254,15 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
           </div>
         </div>
 
+        {/* RNF07, NFR-11, NFR-13: the classification on this screen is an AI result */}
+        <div className="p-3 bg-amber-50 border border-amber-200/90 rounded-2xl flex items-start gap-2.5 shadow-xs">
+          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <p className="text-xs font-medium text-amber-900 leading-snug">
+            <strong>Aviso legal:</strong> Este relatório é informativo e não substitui aconselhamento jurídico.
+            <span className="block mt-1">Conteúdo gerado por inteligência artificial.</span>
+          </p>
+        </div>
+
         {/* Pedir Reavaliação Section */}
         <div className="bg-white p-4 rounded-2xl border border-teal-200 shadow-xs space-y-3">
           <div className="flex items-center gap-2 text-teal-900 font-bold text-xs">
@@ -267,7 +277,7 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
           {/* Quick suggestions */}
           {quickSuggestions.length > 0 && (
             <div className="space-y-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                 Sugestões de informação a acrescentar:
               </span>
               <div className="flex flex-col gap-1.5">
@@ -304,7 +314,7 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
               maxLength={MAX_CARATERES}
               aria-label="Nova informação para reavaliar"
               disabled={isReevaluating}
-              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
             />
             <button
               type="button"
@@ -341,6 +351,9 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
           <button
             type="button"
             onClick={handleToggleExclude}
+            role="switch"
+            aria-checked={currentClause.excluded}
+            aria-label="Não usar esta análise"
             className="p-1 text-slate-600 hover:text-teal-700 transition-colors cursor-pointer"
             title={currentClause.excluded ? 'Reativar análise' : 'Excluir da análise'}
           >

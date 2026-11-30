@@ -226,7 +226,7 @@ export const ScreenTranslateClause: React.FC<ScreenTranslateClauseProps> = ({ on
             }}
             disabled={isAnalyzing}
             placeholder="Exemplo: 'O inquilino entrega a quantia de 3 meses de renda a título de caução...'"
-            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600/30 resize-none leading-relaxed"
+            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-600/30 resize-none leading-relaxed"
           />
 
           {/* RF16.1: personal data warning */}

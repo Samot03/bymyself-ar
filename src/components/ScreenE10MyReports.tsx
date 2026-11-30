@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { ContractReport } from '../types';
 import type { RelatorioIlegivel } from '../storage/reports';
+import { useDialog } from '../utils/useDialog';
 
 interface ScreenE10MyReportsProps {
   reports: ContractReport[];
@@ -197,7 +198,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                     <button
                       type="button"
                       onClick={() => setReportToDelete(rep.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="p-1.5 text-slate-500 hover:text-rose-700 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
                       title="Eliminar relatório"
                       aria-label={`Eliminar relatório ${rep.title}`}
                     >
@@ -214,10 +215,7 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
       {/* Delete Confirmation Modal */}
       {reportToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="titulo-eliminar"
+          <DeleteDialog onClose={() => setReportToDelete(null)}
             className="w-full max-w-xs bg-white rounded-2xl shadow-xl p-4 border border-slate-200"
           >
             <h4 id="titulo-eliminar" className="text-sm font-bold text-slate-900 mb-1">
@@ -245,9 +243,23 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                 Eliminar
               </button>
             </div>
-          </div>
+          </DeleteDialog>
         </div>
       )}
+    </div>
+  );
+};
+
+/** RF14.2 delete confirmation with the shared keyboard behaviour (Escape cancels). */
+const DeleteDialog: React.FC<{ onClose: () => void; className: string; children: React.ReactNode }> = ({
+  onClose,
+  className,
+  children,
+}) => {
+  const ref = useDialog(onClose);
+  return (
+    <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar" className={className}>
+      {children}
     </div>
   );
 };

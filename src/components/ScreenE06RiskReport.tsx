@@ -113,7 +113,7 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
 
         {/* Traffic Light Summary Cards (RN06) */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
             Semáforo de Risco Geral
           </span>
           <div className="grid grid-cols-4 gap-1.5 text-center">
@@ -200,7 +200,7 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
                 {/* Risk Level Badge (RN06, CA02, CA03) */}
                 <div className="mb-2.5">
                   {isExcluded ? (
-                    <span className="text-xs font-bold text-slate-500 italic bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="text-xs font-bold text-slate-600 italic bg-slate-100 px-2 py-0.5 rounded">
                       Análise não utilizada (excluída)
                     </span>
                   ) : (
@@ -264,7 +264,7 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
           <ArrowRight className="w-4 h-4" />
         </button>
 
-        <p className="text-[10px] text-center text-slate-400">
+        <p className="text-[10px] text-center text-slate-500">
           Guardado no teu dispositivo, sem necessidade de conta.
         </p>
       </div>

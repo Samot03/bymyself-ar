@@ -9,6 +9,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* WCAG 2.4.7 (NFR-15): one clear focus indicator for keyboard users, visible on light and dark
+     backgrounds (teal outline with a white halo). */
+  :focus-visible {
+    outline: 2px solid var(--color-teal-800);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #ffffff;
+  }
 }
 
 /* Custom discreet scrollbars */
