@@ -80,11 +80,11 @@ export const pedidoMinuta = z
       .max(MAX_PERGUNTAS),
   })
   .superRefine((p, ctx) => {
-    // SRS 5.6 checkReferences; NFR-21: every clause in a draft cites its legal reference,
-    // so sem_fundamento clauses (no reference, DC-10) cannot be included. DC-09, RN-08.
+    // RF11.1, RN-05, DC-13: only vermelho and amarelo clauses enter a draft.
+    // SRS 5.6 checkReferences; NFR-21: every clause in a draft cites its legal reference. DC-09, RN-08.
     p.clausulas.forEach((c, i) => {
-      if (c.nivel === 'sem_fundamento')
-        ctx.addIssue({ code: 'custom', path: ['clausulas', i, 'nivel'], message: 'Cláusula sem fundamento não entra na minuta' });
+      if (c.nivel !== 'vermelho' && c.nivel !== 'amarelo')
+        ctx.addIssue({ code: 'custom', path: ['clausulas', i, 'nivel'], message: 'Só cláusulas vermelhas ou amarelas entram na minuta' });
       else if (!referenciaValida(c.referenciaId, p.tipoContrato))
         ctx.addIssue({ code: 'custom', path: ['clausulas', i, 'referenciaId'], message: 'Referência legal inexistente' });
     });

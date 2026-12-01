@@ -94,7 +94,7 @@
 | format | Draft format. | String | Yes | Values: email, message. |
 | subject | Draft subject. | String | No | Only if format = email; up to 150 characters. |
 | text | Draft text, editable. | String | Yes | Up to 2000 characters (email) or 700 (message). |
-| clauses | Clauses included in the draft. | UUID \[1..\*\] | Yes | EvaluatedClause ids from the same audit and with doNotUse = false. |
+| clauses | Clauses included in the draft. | UUID \[1..\*\] | Yes | EvaluatedClause ids from the same audit, with level = red or yellow and doNotUse = false. |
 
 **Business and Integrity Rules**
 
@@ -104,7 +104,7 @@
 | RN-02 | An audit has at most 12 answers. | Audit, Answer |
 | RN-03 | An answer contains no NIF, IBAN or email. | Answer |
 | RN-04 | A green, yellow or red clause references an existing legal excerpt; a clause with no basis references none. | EvaluatedClause, LegalExcerpt |
-| RN-05 | A draft includes at least one clause, all from the same audit and none marked "do not use". | Draft, EvaluatedClause |
+| RN-05 | A draft includes at least one clause, all from the same audit, with level red or yellow and none marked "do not use". | Draft, EvaluatedClause |
 | RN-06 | Deleting an audit deletes its answers and evaluated clauses. | Audit, Answer, EvaluatedClause |
 | RN-07 | An answer and the clause it refers to belong to the same audit. | Answer, EvaluatedClause, Audit |
 | RN-08 | The legal excerpt referenced by a clause is of the same contract type as the audit. | EvaluatedClause, LegalExcerpt, Audit |

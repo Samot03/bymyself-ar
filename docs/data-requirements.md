@@ -20,7 +20,7 @@ Features analysed: contract audit (UC-001 to UC-004), communication draft (UC-00
 | DR-09 | RF09.1 – Clause re-evaluation | The system must update the clause evaluation and store the added information. | Added information, new level, new explanation, new reference (optional), date | U | Should |
 | DR-10 | RF09.2 – Analysis rejection | The system must record that a clause must not be used. | Evaluated clause, "do not use" flag | U | Should |
 | DR-11 | RF13 – Local storage | The system must save the report on the device, once per audit. | Audit, type, date, evaluated clauses, answers | C | Should |
-| DR-12 | RF11.1 – Clause selection | The system must provide the report clauses that can be included in the draft. | Evaluated clauses, level, "do not use" flag | R | Should |
+| DR-12 | RF11.1 – Clause selection | The system must provide the report clauses that can be included in the draft (red or yellow and not marked "do not use"). | Evaluated clauses, level, "do not use" flag | R | Should |
 | DR-13 | RF11.2, RF12.1 – Draft format and generation | The system must generate the draft from the selected clauses and the chosen format, without saving it on the device. | Selected clauses, format, text; subject (optional, email only) | C | Should |
 | DR-14 | RF12.2 – Draft editing | The system must update the draft text while the user edits it, without saving it. | Draft text | U | Should |
 | DR-15 | RF14.1 – Report viewing | The system must list saved reports, from newest to oldest. | Title, contract type, date, number of clauses per level | R | Should |
@@ -43,7 +43,7 @@ Features analysed: contract audit (UC-001 to UC-004), communication draft (UC-00
 | DC-10 | A clause with no basis has no legal reference. | DR-07, DR-09 |
 | DC-11 | Each audit produces a single report, with a unique identifier. | DR-11 |
 | DC-12 | Reports stay only on the device and contain no data that identifies the user. | DR-11 |
-| DC-13 | A draft has at least one clause, all from the same report and none marked "do not use". | DR-12, DR-13 |
+| DC-13 | A draft has at least one clause, all from the same report, with level red or yellow and none marked "do not use". | DR-12, DR-13 |
 | DC-14 | The draft format is "email" (up to 2000 characters) or "message" (up to 700). | DR-13, DR-14 |
 | DC-15 | The draft is not saved on the device. | DR-13, DR-14 |
 | DC-16 | Deleting a report deletes the associated evaluated clauses and answers. | DR-17 |

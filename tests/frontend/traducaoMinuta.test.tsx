@@ -173,20 +173,37 @@ async function irParaMinuta(
 }
 
 describe('E08 clause selection and format (RF11.1, RF11.2, PRD 7, NFR-21)', () => {
-  it('pre-selects only amarelo and vermelho; green can be ticked; sem_fundamento cannot', async () => {
+  it('pre-selects amarelo and vermelho; verde and sem_fundamento cannot be ticked (RF11.1, RN-05)', async () => {
     const { u } = await irParaMinuta({});
     const caixa = (nome: string) => screen.getByRole('checkbox', { name: nome });
     expect(caixa('Antecipação de rendas').getAttribute('aria-checked')).toBe('true');
     expect(caixa('Obras').getAttribute('aria-checked')).toBe('true');
-    expect(caixa('Duração').getAttribute('aria-checked')).toBe('false');
+    expect(caixa('Duração').getAttribute('aria-disabled')).toBe('true');
     expect(caixa('Arrecadação').getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByText(/não há alterações a pedir/)).toBeTruthy();
     expect(screen.getByText(/não pode entrar na minuta porque não tem referência legal/)).toBeTruthy();
+    expect(screen.queryByText(/Não há cláusulas a vermelho ou amarelo/)).toBeNull();
 
     await u.click(caixa('Duração'));
-    expect(caixa('Duração').getAttribute('aria-checked')).toBe('true');
+    expect(caixa('Duração').getAttribute('aria-checked')).toBe('false');
     await u.click(caixa('Arrecadação'));
     expect(caixa('Arrecadação').getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByText(/3 selecionadas/)).toBeTruthy();
+    expect(screen.getByText(/2 selecionadas/)).toBeTruthy();
+  });
+
+  it('says why nothing can be generated when no clause is red or yellow (RF11.1, FE11)', async () => {
+    const { u, chamadas } = await irParaMinuta({}, async (u) => {
+      for (const titulo of ['Antecipação de rendas', 'Obras']) {
+        await u.click(screen.getByText(titulo).closest('[role="button"]') as HTMLElement);
+        await u.click(screen.getByTitle('Excluir da análise'));
+        await u.click(screen.getByRole('button', { name: /Guardar e Voltar ao Relatório/ }));
+      }
+    });
+    expect(screen.getByText('Não há cláusulas a vermelho ou amarelo para incluir numa minuta.')).toBeTruthy();
+    const gerar = screen.getByRole('button', { name: /Gerar Minuta \(0 pontos\)/ }) as HTMLButtonElement;
+    expect(gerar.disabled).toBe(true);
+    await u.click(gerar);
+    expect(chamadas.some((c) => c.rota === 'minuta')).toBe(false);
   });
 
   it('nothing can be generated with no clause selected (RN-05, DC-13)', async () => {

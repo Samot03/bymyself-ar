@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # ByMyself in a single container (CLAUDE.md): Express serves the built app and the ByMyself API on $PORT.
-# Render (Docker runtime) sets PORT and terminates HTTPS at its proxy (NFR-18); the app trusts one proxy (NFR-19).
+# Render (Docker runtime) sets PORT and RENDER=true and terminates HTTPS at its proxy (NFR-18); on Render the
+# per-client limit uses Cloudflare's client address header, elsewhere the app trusts one proxy (NFR-19).
 # The Gemini key is never built into the image: set GEMINI_API_KEY and GEMINI_MODEL as environment
 # variables at run time (NFR-08). .dockerignore keeps .env out of the build context.
 

@@ -12,6 +12,13 @@ export function lerConfigGemini(): { apiKey: string; modelo: string } {
   return { apiKey, modelo };
 }
 
+// NFR-19: Render sets RENDER=true. Its services sit behind Cloudflare and several internal proxies, so the
+// last X-Forwarded-For address changes between proxies; Cloudflare's header carries the client address.
+// Anywhere else the header is ignored, because a client could set it freely.
+export function cabecalhoIPCliente(): string | undefined {
+  return process.env.RENDER === 'true' ? 'cf-connecting-ip' : undefined;
+}
+
 // Read on every request so the failure simulation can be switched without code changes (RF15.2 demo).
 export function falhaIAGSimulada(): boolean {
   return process.env.SIMULAR_FALHA_IAG?.trim().toLowerCase() === 'true';

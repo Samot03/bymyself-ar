@@ -1,8 +1,9 @@
 // Express app: the ByMyself API and, in production, the built app on the same port (single container).
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { isIP } from 'node:net';
 import path from 'node:path';
-import { LIMITE_PEDIDOS_POR_MINUTO } from './config.ts';
+import { cabecalhoIPCliente, LIMITE_PEDIDOS_POR_MINUTO } from './config.ts';
 import { ErroIAG, type GeradorIA } from './gemini.ts';
 import { criarRotas, ERRO_IAG, ERRO_PEDIDO } from './rotas.ts';
 
@@ -16,11 +17,18 @@ export interface OpcoesApp {
   antesDoErro?: (app: Express) => void;
 }
 
+/** The client's address: the hosting header when one is configured and holds an IP address, else req.ip. */
+function enderecoDoCliente(req: Request, cabecalho: string | undefined): string {
+  const valor = cabecalho ? req.get(cabecalho)?.trim() : undefined;
+  return valor && isIP(valor) ? valor : (req.ip ?? '');
+}
+
 export function criarApp({ gerador, timeoutMs, limitePorMinuto = LIMITE_PEDIDOS_POR_MINUTO, pastaEstatica, antesDoErro }: OpcoesApp) {
   const app = express();
   app.disable('x-powered-by');
-  // Render runs the app behind one proxy: use the client IP from X-Forwarded-For, not the proxy's (NFR-19).
+  // Behind one proxy, req.ip is the address that proxy added to X-Forwarded-For (NFR-19).
   app.set('trust proxy', 1);
+  const cabecalhoIP = cabecalhoIPCliente();
 
   // Health check for Render: no GenAI call, no user data, not rate-limited.
   app.get('/api/saude', (_req, res) => {
@@ -33,6 +41,8 @@ export function criarApp({ gerador, timeoutMs, limitePorMinuto = LIMITE_PEDIDOS_
     limit: limitePorMinuto,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    // ipKeyGenerator groups IPv6 addresses by subnet, so one device cannot rotate through its own block.
+    keyGenerator: (req) => ipKeyGenerator(enderecoDoCliente(req, cabecalhoIP)),
     handler: (_req, res) =>
       res.status(429).json({ erro: 'LIMITE_PEDIDOS', mensagem: 'Fizeste demasiados pedidos. Espera um minuto e tenta novamente.' }),
   });

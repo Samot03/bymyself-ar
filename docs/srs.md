@@ -20,7 +20,7 @@ Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
 | RF09.1 | Clause re-evaluation | The user must be able to request the re-evaluation of a clause with additional information. | Medium | UC-004 |
 | RF09.2 | Analysis rejection | The user must be able to choose not to use the analysis of a clause. | Medium | UC-004 |
 | RF10   | Clause translation | The system must translate a single clause, showing the risk level, the plain explanation and a possible resolution. | Medium | UC-005 |
-| RF11.1 | Clause selection | The user must be able to select the report clauses to include in the draft. | Medium | UC-006 |
+| RF11.1 | Clause selection | The user must be able to select, among the eligible report clauses (red or yellow and not marked "do not use"), the ones to include in the draft. | Medium | UC-006 |
 | RF11.2 | Draft format | The user must be able to choose the draft format (email or message). | Medium | UC-006 |
 | RF12.1 | Draft generation | The system must generate a draft requesting changes to the selected clauses. | Medium | UC-006 |
 | RF12.2 | Draft editing | The user must be able to edit the generated draft. | Medium | UC-006 |
@@ -101,7 +101,7 @@ Scenario 1: NIF in the answer
 
 ### 4.1 Data Sent to the Model (Payload/Context):
 
-Contract type, the user's already-masked answers and legal base excerpts with identifiers. For translation, the masked clause text. For the draft, the selected clauses (level, explanation, reference) and the format. The contract itself and any data identifying the user are never sent.
+Contract type, the user's already-masked answers and legal base excerpts with identifiers. For translation, the masked clause text. For the draft, the selected clauses (red or yellow level, explanation, reference) and the format. The contract itself and any data identifying the user are never sent.
 
 ### 4.2 Validation of Expected Results:
 
@@ -288,7 +288,7 @@ sequenceDiagram
     U->>APP: generateDraft()
     APP->>LS: readReport(auditId)
     LS-->>APP: report
-    APP-->>U: screen E08 (non-green clauses pre-selected)
+    APP-->>U: screen E08 (red and yellow clauses pre-selected)
     U->>APP: selectClauses(ids), chooseFormat(email)
     U->>APP: confirmGeneration()
     APP->>API: POST /draft(type, clauses[title, level, explanation, referenceId], format)
