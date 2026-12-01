@@ -99,7 +99,7 @@ On Render, create a **Web Service** with the **Docker** runtime (Frankfurt regio
 - Environment variables: `GEMINI_API_KEY`, `GEMINI_MODEL` and, if needed, `SIMULAR_FALHA_IAG`. Render sets `PORT`.
 - Health Check Path: `/api/saude` (returns `{ "estado": "ok" }` without calling Gemini).
 
-The key is only read at run time and never built into the image (`.env` is excluded by `.dockerignore`). The container serves plain HTTP; Render's proxy provides HTTPS (TLS 1.2 or later, NFR-18), and the app trusts exactly one proxy for the per-client limit (NFR-19).
+The key is only read at run time and never built into the image (`.env` is excluded by `.dockerignore`). The container serves plain HTTP; Render's proxy provides HTTPS (TLS 1.2 or later, NFR-18), and the per-client limit (NFR-19) is counted by the client address: on Render (`RENDER=true`) it is read from the `CF-Connecting-IP` header set by Cloudflare; elsewhere the app trusts exactly one proxy and ignores that header.
 
 After the first visit, a service worker keeps the app's files on the device so saved reports open without internet (RNF02). Each build has its own cache, and `index.html` is always fetched from the network first, so a new deploy reaches users as soon as they are online.
 

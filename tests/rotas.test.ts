@@ -421,4 +421,38 @@ describe('Rate limit per client IP behind the Render proxy (NFR-19)', () => {
     expect((await como('1.1.1.1, 203.0.113.9')).status).toBe(400);
     expect((await como('2.2.2.2, 203.0.113.9')).status).toBe(429);
   });
+
+  it('on Render, counts by the client address even when the last proxy changes', async () => {
+    vi.stubEnv('RENDER', 'true');
+    const t = app([], { limitePorMinuto: 2 });
+    const como = (cliente: string, proxy: string) =>
+      request(t.app).post(url).set('CF-Connecting-IP', cliente).set('X-Forwarded-For', `${cliente}, ${proxy}`).send(invalido);
+    expect((await como('203.0.113.5', '10.0.0.1')).status).toBe(400);
+    expect((await como('203.0.113.5', '10.0.0.2')).status).toBe(400);
+    expect((await como('203.0.113.5', '10.0.0.3')).status).toBe(429);
+    // another client through one of the same proxies has its own limit
+    expect((await como('203.0.113.6', '10.0.0.1')).status).toBe(400);
+  });
+  it('on Render, falls back to the proxy-provided address when the header is missing or not an IP', async () => {
+    vi.stubEnv('RENDER', 'true');
+    const t = app([], { limitePorMinuto: 1 });
+    const base = () => request(t.app).post(url).set('X-Forwarded-For', '203.0.113.20').send(invalido);
+    expect((await base()).status).toBe(400);
+    expect((await base().set('CF-Connecting-IP', 'nao-e-um-ip')).status).toBe(429);
+  });
+  it('on Render, groups the addresses of one IPv6 subnet', async () => {
+    vi.stubEnv('RENDER', 'true');
+    const t = app([], { limitePorMinuto: 1 });
+    const como = (ip: string) => request(t.app).post(url).set('CF-Connecting-IP', ip).send(invalido);
+    expect((await como('2001:db8:1:2::1')).status).toBe(400);
+    expect((await como('2001:db8:1:2::2')).status).toBe(429);
+  });
+  it('outside Render, ignores the CF-Connecting-IP header, so it cannot be used to avoid the limit', async () => {
+    vi.stubEnv('RENDER', '');
+    const t = app([], { limitePorMinuto: 1 });
+    const como = (falso: string) =>
+      request(t.app).post(url).set('X-Forwarded-For', '203.0.113.30').set('CF-Connecting-IP', falso).send(invalido);
+    expect((await como('198.51.100.1')).status).toBe(400);
+    expect((await como('198.51.100.2')).status).toBe(429);
+  });
 });
