@@ -372,6 +372,14 @@ describe('POST /api/minuta (SRS 5.6)', () => {
     expect(r.status).toBe(400);
     expect(t.pedidos).toHaveLength(0);
   });
+  it('400 without calling the model when a green clause is included (RF11.1, RN-05, DC-13)', async () => {
+    const t = app([]);
+    const r = await request(t.app)
+      .post(url)
+      .send({ tipoContrato: 'arrendamento', formato: 'email', clausulas: [clausula, { ...clausula, nivel: 'verde' }] });
+    expect(r.status).toBe(400);
+    expect(t.pedidos).toHaveLength(0);
+  });
   it('retries once when the draft says "ilegal", then 503 (NFR-24)', async () => {
     const mau = { assunto: 'A', corpo: `${corpo} Esta cláusula é ilegal.` };
     const t = app([mau, mau]);

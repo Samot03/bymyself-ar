@@ -23,15 +23,12 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
   onBack,
   onDraftGenerated,
 }) => {
-  // RF11.1, PRD 7 (predictive interfaces): pre-select only red and yellow clauses.
-  // NFR-21: sem_fundamento clauses have no legal reference, so they cannot enter the draft.
+  // RF11.1, RN-05, DC-13: only red and yellow clauses can enter the draft; they come pre-selected (PRD 7).
+  // Green clauses have nothing to change; sem_fundamento clauses have no legal reference to cite (NFR-21).
   const activeClauses = report.clauses.filter((c) => !c.excluded);
-  const isUnavailable = (clause: Clause) => clause.riskLevel === 'sem_fundamento';
-  const [selectedIds, setSelectedIds] = useState<string[]>(
-    activeClauses
-      .filter((c) => c.riskLevel === 'vermelho' || c.riskLevel === 'amarelo')
-      .map((c) => c.id)
-  );
+  const isUnavailable = (clause: Clause) => clause.riskLevel !== 'vermelho' && clause.riskLevel !== 'amarelo';
+  const eligibleIds = activeClauses.filter((c) => !isUnavailable(c)).map((c) => c.id);
+  const [selectedIds, setSelectedIds] = useState<string[]>(eligibleIds);
 
   const [format, setFormat] = useState<'email' | 'mensagem'>('email');
 
@@ -120,6 +117,12 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
             1. Seleciona as cláusulas a negociar ({selectedIds.length} selecionadas):
           </span>
 
+          {eligibleIds.length === 0 && (
+            <p role="status" className="mb-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              Não há cláusulas a vermelho ou amarelo para incluir numa minuta.
+            </p>
+          )}
+
           <div className="space-y-2">
             {activeClauses.map((clause: Clause) => {
               const isChecked = selectedIds.includes(clause.id);
@@ -161,7 +164,9 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
                     </p>
                     {unavailable ? (
                       <p className="text-[11px] text-slate-600 mt-0.5">
-                        Sem fundamento suficiente: não pode entrar na minuta porque não tem referência legal.
+                        {clause.riskLevel === 'verde'
+                          ? 'Verde: não entra na minuta porque não há alterações a pedir.'
+                          : 'Sem fundamento suficiente: não pode entrar na minuta porque não tem referência legal.'}
                       </p>
                     ) : (
                       <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">

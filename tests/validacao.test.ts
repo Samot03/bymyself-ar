@@ -141,7 +141,9 @@ describe('Requests from the app (DC-04, DC-05, RNF08)', () => {
     const cl = (nivel: string, referenciaId: string | null) => ({ titulo: 'Caução', nivel, explicacao: 'x', referenciaId });
     const pedido = (clausulas: object[]) => ({ tipoContrato: 'arrendamento', formato: 'email', clausulas });
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', 'CC-1076')])).success).toBe(true);
-    expect(pedidoMinuta.safeParse(pedido([cl('verde', 'CC-1076')])).success).toBe(true);
+    expect(pedidoMinuta.safeParse(pedido([cl('amarelo', 'CC-1076')])).success).toBe(true);
+    expect(pedidoMinuta.safeParse(pedido([cl('verde', 'CC-1076')])).success).toBe(false); // RF11.1, RN-05
+    expect(pedidoMinuta.safeParse(pedido([cl('vermelho', 'CC-1076'), cl('verde', 'CC-1076')])).success).toBe(false);
     expect(pedidoMinuta.safeParse(pedido([])).success).toBe(false);
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', null)])).success).toBe(false);
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', 'CT-111')])).success).toBe(false);
