@@ -161,13 +161,13 @@ export const ScreenE10MyReports: React.FC<ScreenE10MyReportsProps> = ({
                       {red > 0 && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
                           <AlertOctagon className="w-3 h-3" />
-                          {red} grave{red > 1 ? 's' : ''}
+                          Muito grave: {red}
                         </span>
                       )}
                       {yellow > 0 && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
                           <AlertTriangle className="w-3 h-3" />
-                          {yellow} leve{yellow > 1 ? 's' : ''}
+                          Problema leve: {yellow}
                         </span>
                       )}
                       {green > 0 && (

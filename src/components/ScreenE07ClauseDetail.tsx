@@ -140,14 +140,14 @@ export const ScreenE07ClauseDetail: React.FC<ScreenE07ClauseDetailProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
             <AlertOctagon className="w-4 h-4 text-rose-600" />
-            <span>Vermelho: Risco Grave</span>
+            <span>Vermelho: Muito grave</span>
           </span>
         );
       case 'amarelo':
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
             <AlertTriangle className="w-4 h-4 text-amber-600" />
-            <span>Amarelo: Problema Leve</span>
+            <span>Amarelo: Problema leve</span>
           </span>
         );
       case 'verde':

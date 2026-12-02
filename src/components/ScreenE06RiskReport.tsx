@@ -121,13 +121,13 @@ export const ScreenE06RiskReport: React.FC<ScreenE06RiskReportProps> = ({
               <span className="text-base font-black text-rose-700 block leading-tight">
                 {redCount}
               </span>
-              <span className="text-[9px] font-bold text-rose-800 uppercase">Grave</span>
+              <span className="text-[9px] font-bold text-rose-800 uppercase">Muito grave</span>
             </div>
             <div className="p-2 rounded-xl bg-amber-50 border border-amber-200">
               <span className="text-base font-black text-amber-700 block leading-tight">
                 {yellowCount}
               </span>
-              <span className="text-[9px] font-bold text-amber-800 uppercase">Leve</span>
+              <span className="text-[9px] font-bold text-amber-800 uppercase">Problema leve</span>
             </div>
             <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
               <span className="text-base font-black text-emerald-700 block leading-tight">

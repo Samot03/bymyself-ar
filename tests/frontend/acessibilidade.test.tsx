@@ -27,6 +27,10 @@ function iniciar(rotas: Record<string, RespostaFalsa[]>) {
   return { ...api, u };
 }
 
+/** U1: answer "Não" to "Há mais alguma cláusula que queiras incluir?", so the report is generated. */
+async function semMaisClausulas(u: { click: (e: Element) => Promise<void> }) {
+  await u.click(await screen.findByRole('button', { name: 'Não' }));
+}
 async function ateEntrevista(u: ReturnType<typeof userEvent.setup>) {
   await u.click(screen.getByRole('button', { name: /Iniciar nova análise/ }));
   await u.click(screen.getByRole('button', { name: /Arrendamento de Habitação/ }));
@@ -91,6 +95,7 @@ describe('Dialogs: focus, Tab, Escape (WCAG 2.1.1, 2.1.2, 2.4.3)', () => {
     const campo = await screen.findByRole('textbox', { name: 'A tua resposta' });
     await waitFor(() => expect((campo as HTMLInputElement).disabled).toBe(false));
     await u.type(campo, '4 rendas{Enter}');
+    await semMaisClausulas(u);
     await screen.findByText('Relatório de Risco do Contrato');
     await u.click(screen.getByRole('button', { name: /Gerar Minuta de Negociação/ }));
     const caixa = screen.getByRole('checkbox', { name: 'Antecipação de rendas' });
@@ -117,6 +122,7 @@ describe('AI-generated content is labelled (NFR-13) and results carry the notice
     const campo = await screen.findByRole('textbox', { name: 'A tua resposta' });
     await waitFor(() => expect((campo as HTMLInputElement).disabled).toBe(false));
     await t.u.type(campo, '4 rendas{Enter}');
+    await semMaisClausulas(t.u);
     await screen.findByText('Relatório de Risco do Contrato');
     return t;
   }

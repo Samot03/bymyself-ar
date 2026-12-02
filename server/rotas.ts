@@ -23,6 +23,7 @@ import {
   respostaIAClassificacao,
   respostaIAPergunta,
   respostaIARelatorio,
+  resolucaoSemFundamento,
   respostaIATraducao,
   substituirIdsInternos,
   sugestoesPara,
@@ -46,16 +47,22 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
     assincrono(async (req, res) => {
       const p = lerPedido(pedidoPergunta, req.body);
       if (!p.ok) return res.status(400).json(ERRO_PEDIDO);
-      const { tipoContrato, respostas } = p.dados;
+      const { tipoContrato, respostas, continuar = false } = p.dados;
       const maximo = MAX_PERGUNTAS;
       if (respostas.length >= maximo) {
         // limit of 12 questions reached: no GenAI call (NFR-06)
         return res.json({ informacaoSuficiente: true, progresso: { atual: maximo, maximo } });
       }
-      const esquema = respostaIAPergunta.refine((r) => respostas.length > 0 || !r.informacaoSuficiente, {
-        message: 'A primeira pergunta é obrigatória',
+      // The first question is always required; so is the next one when the user said there are more clauses (U1).
+      const esquema = respostaIAPergunta.refine((r) => (respostas.length > 0 && !continuar) || !r.informacaoSuficiente, {
+        message: 'É obrigatória uma pergunta',
       });
-      const r = await pedirJSON(gerador, { rota: 'entrevista/pergunta', ...contextoPergunta(tipoContrato, respostas), esquema, timeoutMs });
+      const r = await pedirJSON(gerador, {
+        rota: 'entrevista/pergunta',
+        ...contextoPergunta(tipoContrato, respostas, continuar),
+        esquema,
+        timeoutMs,
+      });
       if (r.informacaoSuficiente) {
         return res.json({ informacaoSuficiente: true, progresso: { atual: respostas.length, maximo } });
       }
@@ -128,10 +135,13 @@ export function criarRotas(gerador: GeradorIA, timeoutMs?: number): Router {
       });
       // R09, NFR-09: text that is not a contract clause is refused, with no level or reference
       if (!r.clausulaContrato) return res.json({ recusado: true });
+      const classificacao = normalizarClassificacao(r, tipoContrato);
+      const resolucao = r.resolucao.trim();
       res.json({
         recusado: false,
-        ...normalizarClassificacao(r, tipoContrato),
-        resolucao: substituirIdsInternos(r.resolucao.trim()),
+        ...classificacao,
+        // H1: a clause the legal base does not cover still gets a possible resolution
+        resolucao: resolucao ? substituirIdsInternos(resolucao) : resolucaoSemFundamento(tipoContrato),
       });
     }),
   );

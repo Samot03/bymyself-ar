@@ -9,6 +9,8 @@ import { RequestErrorBox } from './RequestErrorBox';
 
 export const MAX_PERGUNTAS = 12; // RNF08, NFR-06
 export const MAX_CARATERES_RESPOSTA = 1000; // RF03.1, DC-05
+/** Usability test U1 (SRS 5.2 note): asked before the report while there is room for more questions. */
+export const PERGUNTA_MAIS_CLAUSULAS = 'Há mais alguma cláusula que queiras incluir?';
 
 type PerguntaAtual = Extract<RespostaPergunta, { informacaoSuficiente: false }>;
 
@@ -56,6 +58,8 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const startedRef = useRef(false);
+  const continuarRef = useRef(false); // repeated by "Tentar novamente"
+  const [askMore, setAskMore] = useState(false);
   const questionNumber = answers.length + 1;
 
   useEffect(() => {
@@ -64,21 +68,27 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
 
   // Asks the API for the next question, based on all previous (masked) answers (RF02).
   const requestQuestion = useCallback(
-    async (current: InterviewAnswer[]) => {
+    async (current: InterviewAnswer[], continuar = false) => {
       if (current.length >= MAX_PERGUNTAS) {
-        onComplete(current);
+        onComplete(current); // RNF08: at 12 answers the report is generated without asking
         return;
       }
+      continuarRef.current = continuar;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
       setIsLoading(true);
       setRequestError(null);
       try {
-        const r = await pedirPergunta(contractType, current, controller.signal);
+        const r = await pedirPergunta(contractType, current, controller.signal, continuar);
         if (controller.signal.aborted) return;
         if (r.informacaoSuficiente) {
-          onComplete(current);
+          // U1: confirm there are no more clauses before generating the report
+          setAskMore(true);
+          setMessages((prev) => [
+            ...prev,
+            { id: `msg_mais_${current.length}_${prev.length}`, sender: 'ai', text: PERGUNTA_MAIS_CLAUSULAS },
+          ]);
           return;
         }
         setQuestion(r);
@@ -120,6 +130,14 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
     setInputText('');
     setQuestion(null);
     void requestQuestion(updated);
+  };
+
+  // U1: "Sim" continues the interview (continuar=true), "Não" generates the report
+  const answerMore = (sim: boolean) => {
+    setAskMore(false);
+    setMessages((prev) => [...prev, { id: `user_mais_${prev.length}`, sender: 'user', text: sim ? 'Sim' : 'Não' }]);
+    if (sim) void requestQuestion(answers, true);
+    else onComplete(answers);
   };
 
   const submitAnswer = (textToSubmit: string) => {
@@ -240,13 +258,37 @@ export const ScreenE04InterviewChat: React.FC<ScreenE04InterviewChatProps> = ({
         )}
 
         {/* Failure or timeout (RF15.2) */}
-        {requestError && <RequestErrorBox message={requestError} onRetry={() => void requestQuestion(answers)} />}
+        {requestError && (
+          <RequestErrorBox message={requestError} onRetry={() => void requestQuestion(answers, continuarRef.current)} />
+        )}
 
         <div ref={chatBottomRef} />
       </div>
 
+      {/* U1: "Sim" / "Não" buttons only, no free text */}
+      {askMore && !requestError && (
+        <div className="p-3 bg-white border-t border-slate-200 shrink-0">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label={PERGUNTA_MAIS_CLAUSULAS}>
+            <button
+              type="button"
+              onClick={() => answerMore(true)}
+              className="py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              Sim
+            </button>
+            <button
+              type="button"
+              onClick={() => answerMore(false)}
+              className="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold cursor-pointer"
+            >
+              Não
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Input area & Quick options (RF03.1) */}
-      {!requestError && (
+      {!requestError && !askMore && (
         <div className="p-3 bg-white border-t border-slate-200 shrink-0">
           {errorMessage && (
             <div className="mb-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] flex items-center gap-1.5 animate-in fade-in">

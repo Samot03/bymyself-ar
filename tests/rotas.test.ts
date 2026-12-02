@@ -456,3 +456,102 @@ describe('Rate limit per client IP behind the Render proxy (NFR-19)', () => {
     expect((await como('198.51.100.2')).status).toBe(429);
   });
 });
+
+describe('H1: a contract clause the legal base does not cover (RF07, RF10)', () => {
+  // the exact response Gemini gave for "O inquilino não pode receber hóspedes sem autorização"
+  const brutoH1 = { clausulaContrato: true, nivel: 'sem_fundamento', explicacao: '', referenciaId: '', resolucao: '' };
+  const texto = 'O inquilino não pode receber hóspedes sem autorização';
+
+  it('no longer fails: sem_fundamento with the fixed explanation and a resolution naming the senhorio', async () => {
+    const t = app([brutoH1]);
+    const r = await request(t.app).post('/api/traducao').send({ tipoContrato: 'arrendamento', texto });
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({
+      recusado: false,
+      nivel: 'sem_fundamento',
+      explicacao: EXPLICACAO_SEM_FUNDAMENTO,
+      referencia: null,
+      resolucao: 'Pede ao senhorio que explique esta cláusula por escrito antes de assinar.',
+    });
+    expect(t.pedidos).toHaveLength(1); // accepted at the first attempt, no retry
+  });
+
+  it('names the empregador for a work contract (decision B)', async () => {
+    const t = app([brutoH1]);
+    const r = await request(t.app).post('/api/traducao').send({ tipoContrato: 'trabalho', texto: 'O trabalhador não pode usar o telemóvel.' });
+    expect(r.body.resolucao).toBe('Pede ao empregador que explique esta cláusula por escrito antes de assinar.');
+  });
+
+  it('keeps the model texts when it does fill them in for sem_fundamento', async () => {
+    const t = app([{ ...brutoH1, explicacao: 'Proíbe hóspedes sem autorização.', resolucao: 'Pede uma definição de hóspede.' }]);
+    const r = await request(t.app).post('/api/traducao').send({ tipoContrato: 'arrendamento', texto });
+    expect(r.body).toMatchObject({ explicacao: 'Proíbe hóspedes sem autorização.', resolucao: 'Pede uma definição de hóspede.' });
+  });
+
+  it('a classified clause with an empty explanation is still a format error (one retry, then 503)', async () => {
+    const vazio = { clausulaContrato: true, nivel: 'vermelho', explicacao: '', referenciaId: 'CC-1038', resolucao: 'x' };
+    const t = app([vazio, vazio]);
+    const r = await request(t.app).post('/api/traducao').send({ tipoContrato: 'arrendamento', texto });
+    expect(r.status).toBe(503);
+    expect(t.pedidos).toHaveLength(2);
+  });
+
+  it('the instruction asks for explanation and resolution even with sem_fundamento', async () => {
+    const t = app([brutoH1]);
+    await request(t.app).post('/api/traducao').send({ tipoContrato: 'arrendamento', texto });
+    expect(t.pedidos[0].instrucaoSistema).toContain('preenche sempre "explicacao" e "resolucao", mesmo com o nível sem_fundamento');
+  });
+
+  it('the report also accepts an uncovered clause with an empty explanation', async () => {
+    const t = app([
+      { clausulas: [{ clausula: 'Hóspedes', nivel: 'sem_fundamento', explicacao: '', referenciaId: '', sugestoesReavaliacao: [] }] },
+    ]);
+    const r = await request(t.app)
+      .post('/api/relatorio')
+      .send({ tipoContrato: 'arrendamento', clausulas: [{ clausula: 'Hóspedes', respostas: [{ pergunta: 'Pode receber hóspedes?', resposta: texto }] }] });
+    expect(r.status).toBe(200);
+    expect(r.body.clausulas[0]).toMatchObject({ nivel: 'sem_fundamento', explicacao: EXPLICACAO_SEM_FUNDAMENTO, referencia: null });
+  });
+});
+
+describe('U1: the user says there are more clauses (SRS 5.2 note)', () => {
+  const url = '/api/entrevista/pergunta';
+  const respostas = [{ clausula: 'Caução', pergunta: 'Quanto?', resposta: '2 rendas' }];
+  const pergunta = {
+    informacaoSuficiente: false,
+    clausula: 'Obras',
+    pergunta: 'Quem paga as obras?',
+    ajuda: 'a',
+    exemplo: 'b',
+    respostasRapidas: [],
+  };
+  const suficiente = { ...pergunta, informacaoSuficiente: true, clausula: '', pergunta: '', ajuda: '', exemplo: '' };
+
+  it('with continuar=true, "enough information" is not accepted: one retry, then the next question', async () => {
+    const t = app([suficiente, pergunta]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', respostas, continuar: true });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ informacaoSuficiente: false, clausula: 'Obras', progresso: { atual: 2, maximo: 12 } });
+    expect(t.pedidos).toHaveLength(2);
+    expect(t.pedidos[0].instrucaoSistema).toContain('O utilizador indicou que há mais cláusulas a incluir');
+  });
+
+  it('without continuar, "enough information" is accepted as before', async () => {
+    const t = app([suficiente]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', respostas });
+    expect(r.body).toEqual({ informacaoSuficiente: true, progresso: { atual: 1, maximo: 12 } });
+    expect(t.pedidos[0].instrucaoSistema).not.toContain('O utilizador indicou que há mais cláusulas');
+  });
+
+  it('at 12 answers the interview ends even with continuar=true, without calling the model (RNF08)', async () => {
+    const t = app([]);
+    const r = await request(t.app).post(url).send({ tipoContrato: 'arrendamento', respostas: Array(12).fill(respostas[0]), continuar: true });
+    expect(r.body).toEqual({ informacaoSuficiente: true, progresso: { atual: 12, maximo: 12 } });
+    expect(t.pedidos).toHaveLength(0);
+  });
+
+  it('400 when continuar is not a boolean', async () => {
+    const r = await request(app([]).app).post(url).send({ tipoContrato: 'arrendamento', respostas, continuar: 'sim' });
+    expect(r.status).toBe(400);
+  });
+});

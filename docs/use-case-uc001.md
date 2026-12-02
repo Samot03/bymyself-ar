@@ -65,6 +65,8 @@ In case of failure or cancellation:
 
 3.  The system executes Conduct dynamic interview (UC-003).
 
+    *Note (usability test U1): before the report is generated, the user confirms there are no more clauses to include. If they answer yes, the interview continues within the limit of 12 questions.*
+
 4.  The system executes Generate risk report (UC-004).
 
 5.  The system shows the report and saves it locally.

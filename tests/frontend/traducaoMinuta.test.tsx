@@ -134,6 +134,10 @@ const REF_1095 = { id: 'CC-1095', diploma: 'Código Civil (Decreto-Lei n.º 4734
 
 const corpoEmail = 'Olá [nome], gostaria de propor rever as rendas adiantadas e as obras, tendo em conta os artigos 1076.º e 1074.º do Código Civil.';
 
+/** U1: answer "Não" to "Há mais alguma cláusula que queiras incluir?", so the report is generated. */
+async function semMaisClausulas(u: { click: (e: Element) => Promise<void> }) {
+  await u.click(await screen.findByRole('button', { name: 'Não' }));
+}
 async function irParaMinuta(
   extra: Record<string, RespostaFalsa[]>,
   antes?: (u: ReturnType<typeof userEvent.setup>) => Promise<void>,
@@ -166,6 +170,7 @@ async function irParaMinuta(
     await u.type(campo, resposta);
     await u.click(screen.getByRole('button', { name: 'Enviar resposta' }));
   }
+  await semMaisClausulas(u);
   await screen.findByText('Relatório de Risco do Contrato');
   if (antes) await antes(u);
   await u.click(screen.getByRole('button', { name: /Gerar Minuta de Negociação/ }));

@@ -166,6 +166,7 @@ sequenceDiagram
             API->>API: validateQuestion(questionJSON)
             API-->>APP: next question or enoughInformation
             APP-->>U: next question
+            Note over U,APP: On enoughInformation with fewer than 12 answers, the app asks "Há mais alguma cláusula que queiras incluir?" (Sim/Não). Sim continues the interview (continuar=true); Não generates the report (usability test U1)
         else Error: timeout, service error or invalid JSON after 1 retry
             IA-->>API: error / timeout
             API->>API: logError(no user content)

@@ -84,10 +84,19 @@ export type RespostaPergunta =
     }
   | { informacaoSuficiente: true; progresso: Progresso };
 
-export function pedirPergunta(tipoContrato: ContractType, respostas: Omit<InterviewAnswer, 'dateTime'>[], sinal?: AbortSignal) {
+export function pedirPergunta(
+  tipoContrato: ContractType,
+  respostas: Omit<InterviewAnswer, 'dateTime'>[],
+  sinal?: AbortSignal,
+  continuar = false, // usability test U1: the user said there are more clauses
+) {
   // only masked text is sent (RF16.2); detected data types stay on the device
   const enviadas = respostas.map(({ clausula, pergunta, resposta }) => ({ clausula, pergunta, resposta }));
-  return pedir<RespostaPergunta>('entrevista/pergunta', { tipoContrato, respostas: enviadas }, sinal);
+  return pedir<RespostaPergunta>(
+    'entrevista/pergunta',
+    { tipoContrato, respostas: enviadas, ...(continuar ? { continuar: true } : {}) },
+    sinal,
+  );
 }
 
 // ---------- POST /api/relatorio (SRS 5.3) ----------

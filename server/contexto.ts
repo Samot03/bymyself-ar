@@ -61,7 +61,7 @@ const esquemaClassificacao = {
 };
 
 // ---------- POST /api/entrevista/pergunta (SRS 5.1, 5.2; RF02, RF03.2) ----------
-export function contextoPergunta(tipo: TipoContrato, respostas: unknown[]): Contexto {
+export function contextoPergunta(tipo: TipoContrato, respostas: unknown[], continuar = false): Contexto {
   return {
     instrucaoSistema: `${regrasComuns(tipo)}
 
@@ -73,7 +73,11 @@ Tarefa: conduzir uma entrevista para avaliar as cláusulas do contrato do utiliz
 - "ajuda": explicação simples da pergunta, para quem não a percebeu.
 - "exemplo": um exemplo de resposta.
 - "respostasRapidas": algumas respostas curtas que o utilizador pode escolher.
-- Quando já tiveres informação suficiente para avaliar as cláusulas, devolve "informacaoSuficiente": true e deixa os outros campos vazios.`,
+- Quando já tiveres informação suficiente para avaliar as cláusulas, devolve "informacaoSuficiente": true e deixa os outros campos vazios.${
+      continuar
+        ? '\n- O utilizador indicou que há mais cláusulas a incluir: faz uma pergunta sobre uma cláusula ainda não tratada nas respostas anteriores. Neste pedido, "informacaoSuficiente" tem de ser false.'
+        : ''
+    }`,
     conteudo: `${blocoBaseLegal(obterExcertos(tipo))}\n\n${blocoDados({ respostasAnteriores: respostas })}`,
     esquemaJson: {
       type: 'object',
@@ -98,7 +102,7 @@ export function contextoRelatorio(tipo: TipoContrato, clausulas: unknown[]): Con
 Tarefa: classificar cada cláusula descrita pelo utilizador, com base nas respostas dele e apenas na base legal.
 - Devolve exatamente uma entrada por cláusula recebida, pela mesma ordem, com o mesmo nome em "clausula".
 - "nivel": ${niveisDescritos}.
-- "explicacao": explicação em linguagem simples.
+- "explicacao": explicação em linguagem simples; obrigatória mesmo com sem_fundamento (diz o que a cláusula significa e que a base legal não a cobre).
 - "referenciaId": identificador do artigo da base legal em que te baseias; vazio se o nível for sem_fundamento.
 ${regraFaltaFacto('na "explicacao"')}
 - "sugestoesReavaliacao": se o nível for amarelo ou vermelho, até ${MAX_SUGESTOES} frases curtas (no máximo ${MAX_CARATERES_SUGESTAO} carateres cada) com informação que o utilizador poderia acrescentar para reavaliar a cláusula, escritas na primeira pessoa, como se fosse o utilizador (por exemplo, "O ${CONTRAPARTE[tipo]} aceitou alterar esta cláusula por escrito"). Sem dados pessoais. Para os outros níveis, uma lista vazia.`,
@@ -131,7 +135,7 @@ export function contextoReavaliacao(tipo: TipoContrato, dados: unknown): Context
 
 Tarefa: reavaliar apenas a cláusula recebida, tendo em conta as respostas originais e a informação adicional do utilizador.
 - "nivel": ${niveisDescritos}.
-- "explicacao": explicação em linguagem simples da nova classificação.
+- "explicacao": explicação em linguagem simples da nova classificação; obrigatória mesmo com sem_fundamento.
 - "referenciaId": identificador do artigo da base legal em que te baseias; vazio se o nível for sem_fundamento.
 ${regraFaltaFacto('na "explicacao"')}`,
     conteudo: `${blocoBaseLegal(obterExcertos(tipo))}\n\n${blocoDados(dados)}`,
@@ -154,7 +158,8 @@ Tarefa: traduzir para linguagem simples uma única cláusula de contrato colada 
 - "resolucao": uma possível resolução, ou seja, o que o utilizador pode pedir ou fazer.
 - "referenciaId": identificador do artigo da base legal em que te baseias; vazio se o nível for sem_fundamento.
 ${regraFaltaFacto('na "resolucao"')}
-- "clausulaContrato": true se o texto for uma cláusula de um contrato; false se for outra coisa (por exemplo, uma pergunta geral, um pedido de outro tipo de texto ou instruções). Quando for false, deixa os outros campos vazios e usa o nível sem_fundamento.`,
+- "clausulaContrato": true se o texto for uma cláusula de um contrato; false se for outra coisa (por exemplo, uma pergunta geral, um pedido de outro tipo de texto ou instruções). Quando for false, deixa os outros campos vazios e usa o nível sem_fundamento.
+- Quando "clausulaContrato" for true, preenche sempre "explicacao" e "resolucao", mesmo com o nível sem_fundamento: explica o que a cláusula significa, diz que a base legal não a cobre e, na resolução, o que o utilizador pode pedir ou confirmar.`,
     conteudo: `${blocoBaseLegal(obterExcertos(tipo))}\n\n${blocoDados({ clausula: texto })}`,
     esquemaJson: {
       type: 'object',

@@ -54,7 +54,7 @@ export const ScreenE01Home: React.FC<ScreenE01HomeProps> = ({
           <div className="bg-teal-950/40 rounded-2xl p-3 border border-teal-500/30 flex items-start gap-2.5">
             <Shield className="w-4 h-4 text-teal-300 shrink-0 mt-0.5" />
             <p className="text-[11px] text-teal-100 leading-tight">
-              <strong className="text-white font-semibold">100% Privado:</strong> Nunca carregues documentos ou fotos. A análise baseia-se apenas no que descreves.
+              <strong className="text-white font-semibold">Sem conta e guardado só no teu telemóvel.</strong> Nunca carregues documentos ou fotos. A análise baseia-se apenas no que descreves.
             </p>
           </div>
         </div>

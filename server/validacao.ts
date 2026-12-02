@@ -39,6 +39,8 @@ const respostaEntrevista = z.object({
 export const pedidoPergunta = z.object({
   tipoContrato,
   respostas: z.array(respostaEntrevista).max(MAX_PERGUNTAS),
+  // usability test U1: the user said there are more clauses, so the interview must go on
+  continuar: z.boolean().optional(),
 });
 
 export const pedidoRelatorio = z
@@ -124,21 +126,30 @@ export const respostaIAPergunta = z
 // it turns the clause into sem_fundamento (SRS 5.3 note, RF07).
 const classificacaoIA = z.object({
   nivel: z.string(),
-  explicacao: z.string().trim().min(1),
+  explicacao: z.string(),
   referenciaId: z.string(),
 });
+
+/**
+ * H1: a classified clause (verde, amarelo, vermelho) must explain itself. A sem_fundamento clause may come
+ * back with an empty explanation; it then gets EXPLICACAO_SEM_FUNDAMENTO instead of failing (RF07).
+ */
+function exigirExplicacao(r: { nivel: string; explicacao: string }, ctx: z.RefinementCtx) {
+  if (NIVEIS_CLASSIFICADOS.includes(r.nivel) && !r.explicacao.trim())
+    ctx.addIssue({ code: 'custom', message: 'Explicação vazia numa cláusula classificada' });
+}
 
 export const MAX_SUGESTOES = 3;
 export const MAX_CARATERES_SUGESTAO = 120;
 
-export const respostaIAClassificacao = classificacaoIA;
+export const respostaIAClassificacao = classificacaoIA.superRefine(exigirExplicacao);
 export const respostaIARelatorio = z.object({
   clausulas: z.array(
     classificacaoIA.extend({
       clausula: z.string(),
       // PRD 7 "AI-suggested actions": information the user could add when re-evaluating (RF09.1)
       sugestoesReavaliacao: z.array(z.string().trim().min(1).max(MAX_CARATERES_SUGESTAO)).max(MAX_SUGESTOES),
-    }),
+    }).superRefine(exigirExplicacao),
   ),
 });
 
@@ -160,9 +171,17 @@ export const respostaIATraducao = z
   })
   .superRefine((r, ctx) => {
     if (!r.clausulaContrato) return;
-    if (!r.explicacao.trim()) ctx.addIssue({ code: 'custom', message: 'Explicação vazia' });
-    if (!r.resolucao.trim()) ctx.addIssue({ code: 'custom', message: 'Resolução vazia' });
+    // H1: only a classified clause must bring its own explanation and resolution; for sem_fundamento
+    // the server fills them in (EXPLICACAO_SEM_FUNDAMENTO, resolucaoSemFundamento) instead of failing.
+    exigirExplicacao(r, ctx);
+    if (NIVEIS_CLASSIFICADOS.includes(r.nivel) && !r.resolucao.trim())
+      ctx.addIssue({ code: 'custom', message: 'Resolução vazia numa cláusula classificada' });
   });
+
+/** H1, RF10: possible resolution when the legal base does not cover the clause and the model gave none. */
+export function resolucaoSemFundamento(tipo: TipoContrato): string {
+  return `Pede ao ${tipo === 'arrendamento' ? 'senhorio' : 'empregador'} que explique esta cláusula por escrito antes de assinar.`;
+}
 
 const NOME_DIPLOMA: Record<string, string> = { CC: 'Código Civil', CT: 'Código do Trabalho' };
 
@@ -206,7 +225,12 @@ export function normalizarClassificacao(
     };
   }
   if (c.nivel === 'sem_fundamento') {
-    return { nivel: 'sem_fundamento', explicacao: substituirIdsInternos(c.explicacao.trim()), referencia: null };
+    const explicacao = c.explicacao.trim();
+    return {
+      nivel: 'sem_fundamento',
+      explicacao: explicacao ? substituirIdsInternos(explicacao) : EXPLICACAO_SEM_FUNDAMENTO, // H1
+      referencia: null,
+    };
   }
   // invalid level or hallucinated reference: the model's explanation may rely on it, so it is not used
   return { nivel: 'sem_fundamento', explicacao: EXPLICACAO_SEM_FUNDAMENTO, referencia: null };

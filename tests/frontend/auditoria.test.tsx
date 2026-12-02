@@ -9,6 +9,10 @@ import { abrirBD, fecharBD } from '../../src/storage/db';
 import { listarRelatorios } from '../../src/storage/reports';
 import { apiFalsa, fim, pergunta, relatorio, type RespostaFalsa } from './apiFalsa';
 
+/** U1: answer "Não" to "Há mais alguma cláusula que queiras incluir?", so the report is generated. */
+async function semMaisClausulas(u: { click: (e: Element) => Promise<void> }) {
+  await u.click(await screen.findByRole('button', { name: 'Não' }));
+}
 type Utilizador = ReturnType<typeof userEvent.setup>;
 
 beforeEach(async () => {
@@ -65,6 +69,7 @@ describe('RF04 scenario 1 (SRS 3): report generated successfully', () => {
     expect(await screen.findByText('Tens arrecadação?')).toBeTruthy();
     expect(screen.getByText('Pergunta 2 de 12')).toBeTruthy();
     await u.click(screen.getByRole('button', { name: 'Não sei' })); // quick reply
+    await semMaisClausulas(u); // U1
 
     expect(await screen.findByText('Relatório de Risco do Contrato')).toBeTruthy();
     // each question was asked with all previous answers, each linked to its clause (RF02, DR-04)
@@ -122,6 +127,7 @@ describe('RF04 scenario 2 (SRS 3): GenAI unavailable', () => {
     });
     await iniciarEntrevista(u);
     await responder(u, 'Pediram 3 rendas');
+    await semMaisClausulas(u);
 
     expect(await screen.findByText(/Não foi possível obter uma resposta\. As tuas respostas estão guardadas/)).toBeTruthy();
     await u.click(screen.getByRole('button', { name: /Tentar novamente/ }));
@@ -154,6 +160,7 @@ describe('RF04 scenario 2 (SRS 3): GenAI unavailable', () => {
     });
     await iniciarEntrevista(u);
     await responder(u, 'Pediram 3 rendas');
+    await semMaisClausulas(u);
     await u.click(await screen.findByRole('button', { name: 'Cancelar' }));
     await u.click(screen.getByRole('button', { name: 'Sim, quero sair' }));
     expect(screen.getByRole('button', { name: /Iniciar nova análise/ })).toBeTruthy();
@@ -236,6 +243,7 @@ describe('RF07 scenario 1 (SRS 3): clause without legal basis', () => {
     });
     await iniciarEntrevista(u);
     await responder(u, 'A combinar');
+    await semMaisClausulas(u);
     await screen.findByText('Relatório de Risco do Contrato');
 
     const cartao = screen.getByText('Arrecadação').closest('[role="button"]') as HTMLElement;
@@ -255,6 +263,7 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
     });
     await iniciarEntrevista(t.u);
     await responder(t.u, 'Pediram 4 rendas');
+    await semMaisClausulas(t.u);
     await t.u.click((await screen.findByText('Antecipação de rendas')).closest('[role="button"]') as HTMLElement);
     return t;
   }
@@ -297,7 +306,7 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
     const dialogo = await screen.findByRole('dialog', { name: 'Dados pessoais detetados' });
     expect(chamadas.some((c) => c.rota === 'relatorio/reavaliar')).toBe(false);
     await u.click(within(dialogo).getByRole('button', { name: /Confirmar e enviar mascarado/ }));
-    await screen.findByText('Amarelo: Problema Leve');
+    await screen.findByText('Amarelo: Problema leve');
     expect(chamadas.at(-1)!.corpo.informacaoAdicional).toBe('Falei com ele por ***');
   });
 
@@ -305,7 +314,7 @@ describe('E07 re-evaluation (SRS 5.4; RF09.1, RF09.2)', () => {
     const { u } = await abrirClausula({ 'relatorio/reavaliar': [{ status: 503, body: {} }] });
     await u.click(screen.getByRole('button', { name: /O senhorio aceitou pedir só 2 rendas/ }));
     expect(await screen.findByRole('button', { name: /Tentar novamente/ })).toBeTruthy();
-    expect(screen.getByText('Vermelho: Risco Grave')).toBeTruthy();
+    expect(screen.getByText('Vermelho: Muito grave')).toBeTruthy();
   });
 });
 
@@ -318,6 +327,7 @@ describe('Saved reports in E10 (RF13, RF14.1, RF14.2, RNF02, DC-15)', () => {
     });
     await iniciarEntrevista(t.u);
     await responder(t.u, 'Pediram 4 rendas');
+    await semMaisClausulas(t.u);
     await screen.findByText('Relatório de Risco do Contrato');
     await waitFor(async () => expect((await listarRelatorios()).relatorios).toHaveLength(1));
     return t;
