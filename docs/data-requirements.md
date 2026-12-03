@@ -1,63 +1,60 @@
 # Data Requirements
 
-**ByMyself**
+ByMyself
 
-**Team: Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)  
-Version: 1.0**
+Pedro Amorim (a2022157609) e Tomás Lopes (a2021117623)
 
-Features analysed: contract audit (UC-001 to UC-004), communication draft (UC-006) and saved reports (UC-007). The functional requirements are those of the SRS (RF01 to RF16, with subdivisions .1, .2 and .3).
+| **ID** | **Functional Requirement (FR)**                                                                           | **Data Requirement (DR)**                                                                                                                      | **Dados envolvidos**                                                                                    | **Operação (CRUD)** | **Prioridade (MVP)** |
+|--------|-----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|---------------------|----------------------|
+| DR-01  | RF01 – Seleção do tipo de contrato                                                                        | O sistema deve disponibilizar a lista de tipos de contrato suportados.                                                                         | Código e nome do tipo de contrato                                                                       | R                   | Must                 |
+| DR-02  | RF01 – Seleção do tipo de contrato                                                                        | O sistema deve registar o tipo de contrato escolhido para cada auditoria.                                                                      | Identificador da auditoria, tipo de contrato, data de início                                            | C                   | Must                 |
+| DR-03  | RF02 – Entrevista dinâmica                                                                                | O sistema deve obter os extratos da base legal do tipo de contrato escolhido.                                                                  | Tipo de contrato; identificador, texto e versão de cada extrato legal                                   | R                   | Must                 |
+| DR-04  | RF03.1 – Resposta em texto livre                                                                          | O sistema deve guardar cada resposta associada à cláusula a que se refere.                                                                     | Texto da resposta (mascarado), cláusula, data e hora                                                    | C                   | Must                 |
+| DR-05  | RF16.2 – Mascaramento de dados                                                                            | O sistema deve mascarar localmente e guardar e enviar apenas o texto mascarado da resposta.                                                    | Texto mascarado; tipos de dados detetados (opcional)                                                    | C                   | Must                 |
+| DR-06  | RF02 – Entrevista dinâmica                                                                                | O sistema deve descartar os dados temporários de uma entrevista abandonada.                                                                    | Identificador da auditoria, respostas da sessão                                                         | D                   | Must                 |
+| DR-07  | RF04, RF05, RF06, RF07 – Nível de risco, explicação simples, referência legal e sem fundamento suficiente | O sistema deve armazenar, para cada cláusula avaliada, o nível, a explicação e a referência legal.                                             | Título da cláusula, nível, explicação, referência legal (opcional: não existe quando não há fundamento) | C                   | Must                 |
+| DR-08  | RF08 – Descrição de base                                                                                  | O sistema deve disponibilizar as respostas em que cada cláusula avaliada se baseou.                                                            | Cláusula avaliada, respostas                                                                            | R                   | Should               |
+| DR-09  | RF09.1 – Reavaliação de cláusula                                                                          | O sistema deve atualizar a avaliação da cláusula e guardar a informação acrescentada.                                                          | Informação acrescentada (mascarada), novo nível, nova explicação, nova referência (opcional), data      | U                   | Should               |
+| DR-10  | RF09.2 – Rejeição da análise                                                                              | O sistema deve registar que uma cláusula não deve ser usada.                                                                                   | Cláusula avaliada, indicação "não usar"                                                                 | U                   | Should               |
+| DR-11  | RF13 – Gravação local                                                                                     | O sistema deve guardar o relatório no dispositivo, uma vez por auditoria.                                                                      | Auditoria, título (sem dados identificativos), tipo, data, cláusulas avaliadas, respostas               | C                   | Should               |
+| DR-12  | RF11.1 – Seleção de cláusulas                                                                             | O sistema deve disponibilizar as cláusulas do relatório elegíveis para entrar na minuta (nível vermelho ou amarelo e não marcadas "não usar"). | Cláusulas avaliadas, nível, indicação "não usar"                                                        | R                   | Should               |
+| DR-13  | RF11.2, RF12.1 – Formato e geração da minuta                                                              | O sistema deve gerar a minuta a partir das cláusulas selecionadas e do formato escolhido, sem a guardar no dispositivo.                        | Cláusulas selecionadas, formato, texto; assunto (opcional, só no email)                                 | C                   | Should               |
+| DR-14  | RF12.2 – Edição da minuta                                                                                 | O sistema deve atualizar o texto da minuta enquanto o utilizador o edita, sem o guardar.                                                       | Texto da minuta                                                                                         | U                   | Should               |
+| DR-15  | RF14.1 – Consulta de relatórios                                                                           | O sistema deve listar os relatórios guardados, do mais recente para o mais antigo.                                                             | Título, tipo de contrato, data, número de cláusulas por nível                                           | R                   | Should               |
+| DR-16  | RF14.1 – Consulta de relatórios                                                                           | O sistema deve disponibilizar um relatório completo.                                                                                           | Auditoria, cláusulas avaliadas, respostas                                                               | R                   | Should               |
+| DR-17  | RF14.2 – Eliminação de relatórios                                                                         | O sistema deve eliminar um relatório e todos os dados associados.                                                                              | Auditoria, cláusulas avaliadas, respostas                                                               | D                   | Should               |
 
-| **ID** | **Functional Requirement (FR)** | **Data Requirement (DR)** | **Data involved** | **Operation (CRUD)** | **Priority (MVP)** |
-|--------|---------------------------------|---------------------------|-------------------|----------------------|--------------------|
-| DR-01 | RF01 – Contract type selection | The system must provide the list of supported contract types. | Contract type code and name | R | Must |
-| DR-02 | RF01 – Contract type selection | The system must record the contract type chosen for each audit. | Audit identifier, contract type, start date | C | Must |
-| DR-03 | RF02 – Dynamic interview | The system must retrieve the legal base excerpts for the chosen contract type. | Contract type; identifier, text and version of each legal excerpt | R | Must |
-| DR-04 | RF03.1 – Free-text answer | The system must store each answer linked to the clause it refers to. | Answer text (masked), clause, date and time | C | Must |
-| DR-05 | RF16.2 – Data masking | The system must store and send only the masked text of the answer. | Masked text; detected data types (optional) | C | Should |
-| DR-06 | RF02 – Dynamic interview | The system must discard the temporary data of an abandoned interview. | Audit identifier, session answers | D | Must |
-| DR-07 | RF04, RF05, RF06, RF07 – Risk level, plain explanation, legal reference and insufficient grounds | The system must store, for each evaluated clause, the level, the explanation and the legal reference. | Clause title, level, explanation, legal reference (optional: absent when there are no grounds) | C | Must |
-| DR-08 | RF08 – Underlying description | The system must provide the answers on which each evaluated clause was based. | Evaluated clause, answers | R | Should |
-| DR-09 | RF09.1 – Clause re-evaluation | The system must update the clause evaluation and store the added information. | Added information, new level, new explanation, new reference (optional), date | U | Should |
-| DR-10 | RF09.2 – Analysis rejection | The system must record that a clause must not be used. | Evaluated clause, "do not use" flag | U | Should |
-| DR-11 | RF13 – Local storage | The system must save the report on the device, once per audit. | Audit, type, date, evaluated clauses, answers | C | Should |
-| DR-12 | RF11.1 – Clause selection | The system must provide the report clauses that can be included in the draft (red or yellow and not marked "do not use"). | Evaluated clauses, level, "do not use" flag | R | Should |
-| DR-13 | RF11.2, RF12.1 – Draft format and generation | The system must generate the draft from the selected clauses and the chosen format, without saving it on the device. | Selected clauses, format, text; subject (optional, email only) | C | Should |
-| DR-14 | RF12.2 – Draft editing | The system must update the draft text while the user edits it, without saving it. | Draft text | U | Should |
-| DR-15 | RF14.1 – Report viewing | The system must list saved reports, from newest to oldest. | Title, contract type, date, number of clauses per level | R | Should |
-| DR-16 | RF14.1 – Report viewing | The system must provide a full report. | Audit, evaluated clauses, answers | R | Should |
-| DR-17 | RF14.2 – Report deletion | The system must delete a report and all associated data. | Audit, evaluated clauses, answers | D | Should |
+# Regras de Dados (Data Constraints)
 
-## Data Constraints
+| **ID** | **Regra**                                                                                                                                               | **Data Requirement associado** |
+|--------|---------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------|
+| DC-01  | O tipo de contrato é "arrendamento" ou "trabalho".                                                                                                      | DR-01, DR-02                   |
+| DC-02  | Cada auditoria tem exatamente um tipo de contrato.                                                                                                      | DR-02                          |
+| DC-03  | Cada extrato legal tem um identificador único e uma data de versão.                                                                                     | DR-03                          |
+| DC-04  | Uma auditoria tem no máximo 12 respostas (uma por pergunta).                                                                                            | DR-04                          |
+| DC-05  | Uma resposta não pode ser vazia e tem no máximo 1000 caracteres.                                                                                        | DR-04                          |
+| DC-06  | Nenhuma resposta, informação adicional ou título guardado ou enviado contém NIF, IBAN ou email nos formatos detetados; o texto original não é guardado. | DR-04, DR-05, DR-09, DR-11     |
+| DC-07  | Uma auditoria abandonada não deixa dados guardados.                                                                                                     | DR-06                          |
+| DC-08  | O nível de uma cláusula é verde, amarelo, vermelho ou sem fundamento.                                                                                   | DR-07, DR-09                   |
+| DC-09  | Uma cláusula verde, amarela ou vermelha tem obrigatoriamente uma referência legal existente na base legal.                                              | DR-07, DR-09                   |
+| DC-10  | Uma cláusula sem fundamento não tem referência legal.                                                                                                   | DR-07, DR-09                   |
+| DC-11  | Cada auditoria dá origem a um único relatório, com identificador único.                                                                                 | DR-11                          |
+| DC-12  | Os relatórios ficam só no dispositivo e não contêm dados que identifiquem o utilizador ou terceiros.                                                    | DR-11                          |
+| DC-13  | Uma minuta tem pelo menos uma cláusula, todas do mesmo relatório, com nível vermelho ou amarelo e nenhuma marcada "não usar".                           | DR-12, DR-13                   |
+| DC-14  | O formato da minuta é "email" (até 2000 caracteres) ou "mensagem" (até 700).                                                                            | DR-13, DR-14                   |
+| DC-15  | A minuta não é guardada no dispositivo.                                                                                                                 | DR-13, DR-14                   |
+| DC-16  | Eliminar um relatório elimina as cláusulas avaliadas e as respostas associadas.                                                                         | DR-17                          |
 
-| **ID** | **Rule** | **Associated Data Requirement** |
-|--------|----------|---------------------------------|
-| DC-01 | The contract type is "lease" or "employment". | DR-01, DR-02 |
-| DC-02 | Each audit has exactly one contract type. | DR-02 |
-| DC-03 | Each legal excerpt has a unique identifier and a version date. | DR-03 |
-| DC-04 | An audit has at most 12 answers (one per question). | DR-04 |
-| DC-05 | An answer cannot be empty and has at most 1000 characters. | DR-04 |
-| DC-06 | No stored or sent answer contains NIF, IBAN or email; the original text is not stored. | DR-04, DR-05 |
-| DC-07 | An abandoned audit leaves no stored data. | DR-06 |
-| DC-08 | A clause's level is green, yellow, red or no basis. | DR-07, DR-09 |
-| DC-09 | A green, yellow or red clause must have a legal reference that exists in the legal base. | DR-07, DR-09 |
-| DC-10 | A clause with no basis has no legal reference. | DR-07, DR-09 |
-| DC-11 | Each audit produces a single report, with a unique identifier. | DR-11 |
-| DC-12 | Reports stay only on the device and contain no data that identifies the user. | DR-11 |
-| DC-13 | A draft has at least one clause, all from the same report, with level red or yellow and none marked "do not use". | DR-12, DR-13 |
-| DC-14 | The draft format is "email" (up to 2000 characters) or "message" (up to 700). | DR-13, DR-14 |
-| DC-15 | The draft is not saved on the device. | DR-13, DR-14 |
-| DC-16 | Deleting a report deletes the associated evaluated clauses and answers. | DR-17 |
+# Validação
 
-## Validation
+- Todos os requisitos funcionais das features selecionadas foram analisados. O RF10 pertence a uma feature não selecionada e o RF12.3 e o RF15 não geram dados.
 
-- All functional requirements of the selected features were analysed. RF10 belongs to a feature that was not selected, and RF12.3 and RF15 do not produce data.
+- Os dados necessários para cada funcionalidade foram identificados.
 
-- The data needed for each feature was identified.
+- Cada Data Requirement está associado a um requisito funcional.
 
-- Each Data Requirement is associated with a functional requirement.
+- As operações CRUD estão identificadas.
 
-- CRUD operations are identified.
+- As regras e restrições dos dados estão documentadas.
 
-- Data rules and constraints are documented.
-
-- The Data Requirements are consistent with the Domain Model.
+- Os Data Requirements são consistentes com o Modelo de Domínio.

@@ -5,7 +5,7 @@ App that helps young adults (18–28) understand their first rental and employme
 ## Source of truth
 - The docs/ folder contains the specification. Do not add features or change requirements.
 - If documents conflict, docs/srs.md prevails.
-- Reference requirement IDs (RF, RNF, NFR, UC, RN, DR, DC) in comments, tests and commit messages.
+- Reference requirement IDs (RF, RNF, NFR, UC, RN, RD, DR, DC) in comments, tests and commit messages.
 
 ## Architecture
 - Frontend: existing React + Vite + Tailwind app. Keep the current design and screens (E01 to E11).
@@ -30,7 +30,7 @@ App that helps young adults (18–28) understand their first rental and employme
 ## Data and privacy
 - No user data is stored on the server (RNF03).
 - NIF, IBAN and email are masked on the client before any request, and the user confirms the masked text (RF16.1 to RF16.3).
-- Persistence uses IndexedDB on the device, following docs/modelo-dominio.md and docs/dicionario-dados.md.
+- Persistence uses IndexedDB on the device, following docs/domain-model.md and docs/data-dictionary.md. The docs use Portuguese names; the code uses the English names in the mapping table at the end of docs/data-dictionary.md.
 - The draft letter (minuta) is never stored or sent by the app (DC-15, NFR-23).
 
 ## User interface

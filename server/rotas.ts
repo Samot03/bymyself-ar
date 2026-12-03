@@ -1,4 +1,4 @@
-// ByMyself API routes, following the sequence diagrams in docs/srs.md (sections 5.1 to 5.6).
+// ByMyself API routes, following the sequence diagrams in docs/srs.md (section 5, DS1 to DS6).
 // Nothing is stored and no user content is logged (RNF03, NFR-12, NFR-20).
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { obterExcertos } from './baseLegal.ts';

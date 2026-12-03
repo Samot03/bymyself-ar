@@ -15,7 +15,7 @@ export function obterReferenciaLocal(id: string): LegalReference | null {
   return r ? { id: r.id, diploma: r.diploma, artigo: r.artigo, epigrafe: r.epigrafe } : null;
 }
 
-/** RN-04, RN-08: the reference exists in the legal base and is of the audit's contract type. */
+/** RD-04, RD-08: the reference exists in the legal base and is of the audit's contract type. */
 export function referenciaLocalValida(id: unknown, tipo: ContractType): boolean {
   return typeof id === 'string' && porId.get(id)?.contractType === tipo;
 }

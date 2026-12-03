@@ -1,125 +1,83 @@
 # Domain Model
 
-**ByMyself**
+ByMyself
 
-**Team:** Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
+Pedro Amorim (a2022157609) e Tomás Lopes (a2021117623)
 
-**Version:** 1.0
+**Objetivo do modelo:  
+**O ByMyself ajuda jovens adultos a compreender os seus contratos de arrendamento e de trabalho. O utilizador realiza uma auditoria a um contrato, respondendo a uma entrevista; cada resposta serve de base à avaliação das cláusulas, que são classificadas com base em extratos da base legal. A partir das cláusulas avaliadas com nível vermelho ou amarelo, o utilizador pode gerar uma minuta para pedir alterações. Não há contas de utilizador: as auditorias ficam guardadas no dispositivo.  
+**Requisitos funcionais abrangidos:** RF01, RF02, RF03.1, RF04, RF05, RF06, RF07, RF08, RF09.1, RF09.2, RF11.1, RF11.2, RF12.1, RF12.2, RF13, RF14.1, RF14.2, RF16.2  
+**Data Requirements associados:** DR-01 a DR-17
 
-**Model goal:**
+# Identificação das Classes
 
-ByMyself helps young adults understand their lease and employment contracts. The user performs an audit of a contract by answering an interview; each answer is the basis for evaluating the clauses, which are classified based on excerpts from the legal base. From the evaluated clauses, the user can generate a draft to request changes. There are no user accounts: audits are saved on the device.
+| **ID** | **Nome da Classe** | **Descrição / Responsabilidade**                                                                         | **Requisitos associados**                                        |
+|--------|--------------------|----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------|
+| C-01   | TipoContrato       | Tipo de contrato que pode ser auditado (arrendamento ou trabalho).                                       | RF01 / DR-01, DR-02, DR-03                                       |
+| C-02   | Auditoria          | Análise de um contrato feita pelo utilizador; corresponde ao relatório de risco guardado no dispositivo. | RF01, RF13, RF14.1, RF14.2 / DR-02, DR-11, DR-15, DR-16, DR-17   |
+| C-03   | Resposta           | Resposta do utilizador a uma pergunta da entrevista, guardada já mascarada.                              | RF03.1, RF08, RF16.2 / DR-04, DR-05, DR-06, DR-08                |
+| C-04   | ClausulaAvaliada   | Cláusula do contrato com a sua classificação de risco, explicação e eventual reavaliação.                | RF04 a RF07, RF09.1, RF09.2, RF11.1 / DR-07, DR-09, DR-10, DR-12 |
+| C-05   | ExtratoLegal       | Extrato da base legal usado como referência de uma classificação.                                        | RF02, RF06 / DR-03, DR-07                                        |
+| C-06   | Minuta             | Texto gerado para pedir a alteração de cláusulas; não é guardado no dispositivo.                         | RF11.2, RF12.1, RF12.2 / DR-13, DR-14                            |
 
-**Functional requirements covered:**
+# Definição dos atributos das classes
 
-RF01, RF02, RF03.1, RF04, RF05, RF06, RF07, RF08, RF09.1, RF09.2, RF11.1, RF11.2, RF12.1, RF12.2, RF13, RF14.1, RF14.2, RF16.2
+| **Classe**       | **Atributo**           | **Tipo de dados** | **Obrigatório** | **Identificador?** | **Descrição**                                                          |
+|------------------|------------------------|-------------------|-----------------|--------------------|------------------------------------------------------------------------|
+| TipoContrato     | codigo                 | String            | Sim             | Sim                | Código do tipo: "arrendamento" ou "trabalho".                          |
+| TipoContrato     | nome                   | String            | Sim             | Não                | Nome apresentado ao utilizador.                                        |
+| Auditoria        | id                     | UUID              | Sim             | Sim                | Identificador único da auditoria e do relatório.                       |
+| Auditoria        | titulo                 | String            | Sim             | Não                | Título apresentado na lista de relatórios (sem dados identificativos). |
+| Auditoria        | dataInicio             | DateTime          | Sim             | Não                | Data e hora de início da auditoria.                                    |
+| Resposta         | id                     | UUID              | Sim             | Sim                | Identificador da resposta.                                             |
+| Resposta         | texto                  | String            | Sim             | Não                | Resposta do utilizador, já mascarada.                                  |
+| Resposta         | dataHora               | DateTime          | Sim             | Não                | Data e hora da resposta.                                               |
+| Resposta         | tiposDadosDetetados    | String \[0..\*\]  | Não             | Não                | Tipos de dados pessoais mascarados (NIF, IBAN, email).                 |
+| ClausulaAvaliada | id                     | UUID              | Sim             | Sim                | Identificador da cláusula avaliada.                                    |
+| ClausulaAvaliada | titulo                 | String            | Sim             | Não                | Nome da cláusula (ex.: caução).                                        |
+| ClausulaAvaliada | nivel                  | String            | Sim             | Não                | Nível de risco: verde, amarelo, vermelho ou sem fundamento.            |
+| ClausulaAvaliada | explicacao             | String            | Sim             | Não                | Explicação em linguagem simples.                                       |
+| ClausulaAvaliada | naoUsar                | Boolean           | Sim             | Não                | Indica que o utilizador optou por não usar a análise.                  |
+| ClausulaAvaliada | informacaoAcrescentada | String            | Não             | Não                | Informação dada pelo utilizador na reavaliação, já mascarada.          |
+| ClausulaAvaliada | dataReavaliacao        | DateTime          | Não             | Não                | Data e hora da última reavaliação.                                     |
+| ClausulaAvaliada | sugestoesReavaliacao   | String \[0..3\]   | Não             | Não                | Informação sugerida pela IAG para reavaliar a cláusula.                |
+| ExtratoLegal     | id                     | String            | Sim             | Sim                | Identificador do extrato na base legal.                                |
+| ExtratoLegal     | texto                  | String            | Sim             | Não                | Texto do extrato legal.                                                |
+| ExtratoLegal     | dataVersao             | Date              | Sim             | Não                | Data da versão do extrato.                                             |
+| ExtratoLegal     | diploma                | String            | Sim             | Não                | Diploma do artigo.                                                     |
+| ExtratoLegal     | artigo                 | String            | Sim             | Não                | Número do artigo.                                                      |
+| ExtratoLegal     | epigrafe               | String            | Sim             | Não                | Epígrafe do artigo.                                                    |
+| ExtratoLegal     | fonte                  | String            | Sim             | Não                | Fonte, versão consolidada e data de consulta.                          |
+| Minuta           | formato                | String            | Sim             | Não                | Formato da minuta: email ou mensagem.                                  |
+| Minuta           | assunto                | String            | Não             | Não                | Assunto, só no formato email.                                          |
+| Minuta           | texto                  | String            | Sim             | Não                | Texto da minuta, editável pelo utilizador.                             |
+| Minuta           | clausulas              | UUID \[1..\*\]    | Sim             | Não                | Identificadores das cláusulas avaliadas incluídas na minuta.           |
 
-**Associated Data Requirements:**
+# Identificação das relações entre classes
 
-DR-01 to DR-17
+| **Classe A**     | **Classe B**     | **Multiplicidade (A — B)** | **Tipo / Descrição**                                                                               |
+|------------------|------------------|----------------------------|----------------------------------------------------------------------------------------------------|
+| TipoContrato     | Auditoria        | 1 — 0..\*                  | Associação: cada auditoria tem exatamente um tipo de contrato.                                     |
+| TipoContrato     | ExtratoLegal     | 1 — 1..\*                  | Associação: a base legal tem extratos para cada tipo de contrato.                                  |
+| Auditoria        | Resposta         | 1 — 0..12                  | Composição: as respostas pertencem à auditoria e são eliminadas com ela.                           |
+| Auditoria        | ClausulaAvaliada | 1 — 1..\*                  | Composição: as cláusulas avaliadas pertencem à auditoria e são eliminadas com ela.                 |
+| ClausulaAvaliada | Resposta         | 1 — 1..\*                  | Associação: cada cláusula baseia-se em uma ou mais respostas.                                      |
+| ClausulaAvaliada | ExtratoLegal     | 0..\* — 0..1               | Associação: uma cláusula classificada referencia um extrato; sem fundamento não referencia nenhum. |
+| Minuta           | ClausulaAvaliada | 0..\* — 1..\*              | Associação: a minuta inclui uma ou mais cláusulas avaliadas elegíveis.                             |
 
-## Class Identification
-| **ID** | **Class Name** | **Description / Responsibility** | **Associated requirements** |
-|--------|----------------|----------------------------------|-----------------------------|
-| C-01 | ContractType | Type of contract that can be audited (lease or employment). | RF01 / DR-01, DR-02, DR-03 |
-| C-02 | Audit | Analysis of a contract performed by the user; corresponds to the risk report saved on the device. | RF01, RF13, RF14.1, RF14.2 / DR-02, DR-11, DR-15, DR-16, DR-17 |
-| C-03 | Answer | User's answer to an interview question, stored already masked. | RF03.1, RF08, RF16.2 / DR-04, DR-05, DR-06, DR-08 |
-| C-04 | EvaluatedClause | Contract clause with its risk classification, explanation and possible re-evaluation. | RF04 to RF07, RF09.1, RF09.2, RF11.1 / DR-07, DR-09, DR-10, DR-12 |
-| C-05 | LegalExcerpt | Excerpt from the legal base used as the reference for a classification. | RF02, RF06 / DR-03, DR-07 |
-| C-06 | Draft | Text generated to request changes to clauses; not saved on the device. | RF11.2, RF12.1, RF12.2 / DR-13, DR-14 |
+# Diagrama UML
 
-## Class Attribute Definitions
-| **Class** | **Attribute** | **Data type** | **Required** | **Identifier?** | **Description** |
-|-----------|---------------|---------------|--------------|-----------------|-----------------|
-| ContractType | code | String | Yes | Yes | Type code: "lease" or "employment". |
-| ContractType | name | String | Yes | No | Name shown to the user. |
-| Audit | id | UUID | Yes | Yes | Unique identifier of the audit and the report. |
-| Audit | title | String | Yes | No | Title shown in the report list. |
-| Audit | startDate | DateTime | Yes | No | Date and time the audit started. |
-| Answer | id | UUID | Yes | Yes | Answer identifier. |
-| Answer | text | String | Yes | No | User's answer, already masked. |
-| Answer | dateTime | DateTime | Yes | No | Date and time of the answer. |
-| Answer | detectedDataTypes | String \[0..\*\] | No | No | Types of personal data masked (NIF, IBAN, email). |
-| EvaluatedClause | id | UUID | Yes | Yes | Evaluated clause identifier. |
-| EvaluatedClause | title | String | Yes | No | Clause name (e.g. deposit). |
-| EvaluatedClause | level | String | Yes | No | Risk level: green, yellow, red or no basis. |
-| EvaluatedClause | explanation | String | Yes | No | Explanation in plain language. |
-| EvaluatedClause | doNotUse | Boolean | Yes | No | Indicates the user chose not to use the analysis. |
-| EvaluatedClause | addedInformation | String | No | No | Information given by the user in the re-evaluation. |
-| EvaluatedClause | reevaluationDate | DateTime | No | No | Date and time of the last re-evaluation. |
-| EvaluatedClause | reevaluationSuggestions | String \[0..3\] | No | No | Information the user could add to re-evaluate the clause, suggested by the GenAI. |
-| LegalExcerpt | id | String | Yes | Yes | Excerpt identifier in the legal base. |
-| LegalExcerpt | text | String | Yes | No | Text of the legal excerpt. |
-| LegalExcerpt | versionDate | Date | Yes | No | Date of the excerpt version. |
-| Draft | format | String | Yes | No | Draft format: email or message. |
-| Draft | subject | String | No | No | Subject, only in email format. |
-| Draft | text | String | Yes | No | Draft text, editable by the user. |
+<img src="media/domain-model/media/image1.png" style="width:6.3in;height:2.89105in" />
 
-## Identification of Relationships between Classes
-| Class A | **Class B** | **Multiplicity (A — B)** | **Type / Description** |
-|---------|-------------|--------------------------|------------------------|
-| ContractType | Audit | 1 — 0..\* | Association: each audit has exactly one contract type. |
-| ContractType | LegalExcerpt | 1 — 1..\* | Association: the legal base has excerpts for each contract type. |
-| Audit | Answer | 1 — 0..12 | Composition: answers belong to the audit and are deleted with it. |
-| Audit | EvaluatedClause | 1 — 1..\* | Composition: evaluated clauses belong to the audit and are deleted with it. |
-| EvaluatedClause | Answer | 1 — 1..\* | Association: each clause is based on one or more answers. |
-| EvaluatedClause | LegalExcerpt | 0..\* — 0..1 | Association: a classified clause references an excerpt; one with no basis references none. |
-| Draft | EvaluatedClause | 0..\* — 1..\* | Association: the draft includes one or more evaluated clauses. |
+# Regras de Integridade associadas ao Modelo
 
-## UML Diagram
-
-```mermaid
-classDiagram
-  class ContractType {
-    code: String
-    name: String
-  }
-  class Audit {
-    id: UUID
-    title: String
-    startDate: DateTime
-  }
-  class Answer {
-    id: UUID
-    text: String
-    dateTime: DateTime
-    detectedDataTypes: String[0..*]
-  }
-  class EvaluatedClause {
-    id: UUID
-    title: String
-    level: String
-    explanation: String
-    doNotUse: Boolean
-    addedInformation: String
-    reevaluationDate: DateTime
-    reevaluationSuggestions: String[0..3]
-  }
-  class LegalExcerpt {
-    id: String
-    text: String
-    versionDate: Date
-  }
-  class Draft {
-    format: String
-    subject: String
-    text: String
-  }
-  ContractType "1" -- "0..*" Audit
-  ContractType "1" -- "1..*" LegalExcerpt
-  Audit "1" *-- "0..12" Answer
-  Audit "1" *-- "1..*" EvaluatedClause
-  EvaluatedClause "1" -- "1..*" Answer : is based on
-  EvaluatedClause "0..*" -- "0..1" LegalExcerpt : references
-  Draft "0..*" -- "1..*" EvaluatedClause : includes
-```
-
-## Business Rules associated with the Model
-| **ID** | **Business Rule** | **Classes involved** | **Associated requirement** |
-|--------|-------------------|----------------------|----------------------------|
-| RN-01 | Each audit has exactly one contract type. | Audit, ContractType | RF01 |
-| RN-02 | An audit has at most 12 answers. | Audit, Answer | DR-04 |
-| RN-03 | An answer contains no NIF, IBAN or email. | Answer | RF16.2 |
-| RN-04 | A green, yellow or red clause references an existing legal excerpt; a clause with no basis references none. | EvaluatedClause, LegalExcerpt | RF06, RF07 |
-| RN-05 | A draft includes at least one clause, all from the same audit, with level red or yellow and none marked "do not use". | Draft, EvaluatedClause | RF11.1 |
-| RN-06 | Deleting an audit deletes its answers and evaluated clauses. | Audit, Answer, EvaluatedClause | RF14.2 |
+| **ID** | **Regra de Negócio**                                                                                                              | **Classes envolvidas**                    | **Requisito associado** |
+|--------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|-------------------------|
+| RD-01  | Cada auditoria tem exatamente um tipo de contrato.                                                                                | Auditoria, TipoContrato                   | RF01                    |
+| RD-02  | Uma auditoria tem no máximo 12 respostas.                                                                                         | Auditoria, Resposta                       | DR-04                   |
+| RD-03  | Nenhuma resposta ou informação adicional contém NIF, IBAN nem email.                                                              | Resposta, ClausulaAvaliada                | RF16.2                  |
+| RD-04  | Uma cláusula verde, amarela ou vermelha referencia um extrato legal existente; uma cláusula sem fundamento não referencia nenhum. | ClausulaAvaliada, ExtratoLegal            | RF06, RF07              |
+| RD-05  | Uma minuta inclui pelo menos uma cláusula, todas da mesma auditoria, com nível vermelho ou amarelo e nenhuma marcada "não usar".  | Minuta, ClausulaAvaliada                  | RF11.1                  |
+| RD-06  | Eliminar uma auditoria elimina as suas respostas e cláusulas avaliadas.                                                           | Auditoria, Resposta, ClausulaAvaliada     | RF14.2                  |
+| RD-07  | Uma resposta e a cláusula a que se refere pertencem à mesma auditoria.                                                            | Resposta, ClausulaAvaliada, Auditoria     | RF08                    |
+| RD-08  | O extrato legal referenciado por uma cláusula é do mesmo tipo de contrato que a auditoria.                                        | ClausulaAvaliada, ExtratoLegal, Auditoria | RF02, RF06              |

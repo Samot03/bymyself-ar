@@ -178,7 +178,7 @@ async function irParaMinuta(
 }
 
 describe('E08 clause selection and format (RF11.1, RF11.2, PRD 7, NFR-21)', () => {
-  it('pre-selects amarelo and vermelho; verde and sem_fundamento cannot be ticked (RF11.1, RN-05)', async () => {
+  it('pre-selects amarelo and vermelho; verde and sem_fundamento cannot be ticked (RF11.1, RD-05)', async () => {
     const { u } = await irParaMinuta({});
     const caixa = (nome: string) => screen.getByRole('checkbox', { name: nome });
     expect(caixa('Antecipação de rendas').getAttribute('aria-checked')).toBe('true');
@@ -211,7 +211,7 @@ describe('E08 clause selection and format (RF11.1, RF11.2, PRD 7, NFR-21)', () =
     expect(chamadas.some((c) => c.rota === 'minuta')).toBe(false);
   });
 
-  it('nothing can be generated with no clause selected (RN-05, DC-13)', async () => {
+  it('nothing can be generated with no clause selected (RD-05, DC-13)', async () => {
     const { u, chamadas } = await irParaMinuta({});
     await u.click(screen.getByRole('checkbox', { name: 'Antecipação de rendas' }));
     await u.click(screen.getByRole('checkbox', { name: 'Obras' }));
@@ -220,7 +220,7 @@ describe('E08 clause selection and format (RF11.1, RF11.2, PRD 7, NFR-21)', () =
     expect(chamadas.some((c) => c.rota === 'minuta')).toBe(false);
   });
 
-  it('clauses marked "Não usar esta análise" are not offered (RN-05, RF09.2)', async () => {
+  it('clauses marked "Não usar esta análise" are not offered (RD-05, RF09.2)', async () => {
     await irParaMinuta({}, async (u) => {
       await u.click(screen.getByText('Obras').closest('[role="button"]') as HTMLElement);
       await u.click(screen.getByTitle('Excluir da análise'));

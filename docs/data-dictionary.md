@@ -1,124 +1,113 @@
 # Data Dictionary
 
-**ByMyself**
+ByMyself
 
-**Version:** 1.0  
-**Date:** 19/11/2026  
-**Team:** Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
+Pedro Amorim (a2022157609) e Tomás Lopes (a2021117623)
 
-## ContractType
+# Entidade / Classe: TipoContrato
 
-**Description:** Type of contract that can be audited.
+Descrição: Tipo de contrato que pode ser auditado.  
+Requisitos funcionais associados: RF01, RF02
 
-**Associated functional requirements:** RF01, RF02
+| **Atributo** | **Descrição**                   | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação**        |
+|--------------|---------------------------------|-------------------|---------------------------|---------------------------------------------|
+| codigo       | Código do tipo de contrato.     | String            | Sim                       | PK; único; valores: arrendamento, trabalho. |
+| nome         | Nome apresentado ao utilizador. | String            | Sim                       | 1 a 50 caracteres.                          |
 
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| code | Contract type code. | String | Yes | PK; unique; values: arrendamento, trabalho. |
-| name | Name shown to the user. | String | Yes | 1 to 50 characters. |
+# Entidade / Classe: Auditoria
 
-*Note: in the code, the contract types are arrendamento (= lease) and trabalho (= employment), and the risk levels are verde, amarelo, vermelho and sem_fundamento (= green, yellow, red and no_basis).*
+Descrição: Análise de um contrato feita pelo utilizador; corresponde ao relatório de risco guardado no dispositivo.  
+Requisitos funcionais associados: RF01, RF13, RF14.1, RF14.2
 
-## Audit
+| **Atributo** | **Descrição**                              | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação**           |
+|--------------|--------------------------------------------|-------------------|---------------------------|------------------------------------------------|
+| id           | Identificador da auditoria e do relatório. | UUID              | Sim                       | PK; único; gerado no início da auditoria.      |
+| tipoContrato | Tipo de contrato auditado.                 | String            | Sim                       | FK → TipoContrato.codigo.                      |
+| titulo       | Título apresentado na lista de relatórios. | String            | Sim                       | 1 a 100 caracteres; sem dados identificativos. |
+| dataInicio   | Data e hora de início da auditoria.        | DateTime          | Sim                       | Formato ISO 8601; não pode ser futura.         |
 
-**Description:** Analysis of a contract performed by the user; corresponds to the risk report saved on the device.
+# Entidade / Classe: Resposta
 
-**Associated functional requirements:** RF01, RF13, RF14.1, RF14.2
+Descrição: Resposta do utilizador a uma pergunta da entrevista, guardada já mascarada.  
+Requisitos funcionais associados: RF03.1, RF08, RF16.2
 
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| id | Identifier of the audit and the report. | UUID | Yes | PK; unique; generated when the audit starts. |
-| contractType | Audited contract type. | String | Yes | FK → ContractType.code. |
-| title | Title shown in the report list. | String | Yes | 1 to 100 characters. |
-| startDate | Date and time the audit started. | DateTime | Yes | ISO 8601 format; cannot be in the future. |
+| **Atributo**        | **Descrição**                         | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação**                                    |
+|---------------------|---------------------------------------|-------------------|---------------------------|-------------------------------------------------------------------------|
+| id                  | Identificador da resposta.            | UUID              | Sim                       | PK; único.                                                              |
+| auditoriaId         | Auditoria a que a resposta pertence.  | UUID              | Sim                       | FK → Auditoria.id.                                                      |
+| clausulaId          | Cláusula a que a resposta se refere.  | UUID              | Sim                       | FK → ClausulaAvaliada.id; da mesma auditoria.                           |
+| texto               | Resposta do utilizador, já mascarada. | String            | Sim                       | 1 a 1000 caracteres; sem NIF, IBAN nem email (substituídos por \*\*\*). |
+| dataHora            | Data e hora da resposta.              | DateTime          | Sim                       | Formato ISO 8601.                                                       |
+| tiposDadosDetetados | Tipos de dados pessoais mascarados.   | String \[0..\*\]  | Não                       | Valores: NIF, IBAN, email.                                              |
 
-## Answer
+# Entidade / Classe: ClausulaAvaliada
 
-**Description:** User's answer to an interview question, stored already masked.
+Descrição: Cláusula do contrato com a sua classificação de risco, explicação e eventual reavaliação.  
+Requisitos funcionais associados: RF04, RF05, RF06, RF07, RF08, RF09.1, RF09.2, RF11.1
 
-**Associated functional requirements:** RF03.1, RF08, RF16.2
+| **Atributo**           | **Descrição**                                         | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação**                                                          |
+|------------------------|-------------------------------------------------------|-------------------|---------------------------|-----------------------------------------------------------------------------------------------|
+| id                     | Identificador da cláusula avaliada.                   | UUID              | Sim                       | PK; único.                                                                                    |
+| auditoriaId            | Auditoria a que a cláusula pertence.                  | UUID              | Sim                       | FK → Auditoria.id.                                                                            |
+| extratoLegalId         | Extrato legal em que a classificação se baseia.       | String            | Não                       | FK → ExtratoLegal.id; obrigatório se nivel ≠ sem_fundamento; vazio se nivel = sem_fundamento. |
+| titulo                 | Nome da cláusula (ex.: caução).                       | String            | Sim                       | 1 a 100 caracteres.                                                                           |
+| nivel                  | Nível de risco da cláusula.                           | String            | Sim                       | Valores: verde, amarelo, vermelho, sem_fundamento.                                            |
+| explicacao             | Explicação em linguagem simples.                      | String            | Sim                       | Não pode ser vazia.                                                                           |
+| naoUsar                | Indica que o utilizador optou por não usar a análise. | Boolean           | Sim                       | Por omissão: falso.                                                                           |
+| informacaoAcrescentada | Informação dada pelo utilizador na reavaliação.       | String            | Não                       | 1 a 1000 caracteres; mascarada como as respostas.                                             |
+| dataReavaliacao        | Data e hora da última reavaliação.                    | DateTime          | Não                       | Obrigatória se existir informacaoAcrescentada.                                                |
+| sugestoesReavaliacao   | Informação sugerida pela IAG para reavaliar.          | String \[0..3\]   | Não                       | No máximo 3, com 1 a 120 caracteres; só em amarelo ou vermelho.                               |
 
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| id | Answer identifier. | UUID | Yes | PK; unique. |
-| auditId | Audit the answer belongs to. | UUID | Yes | FK → Audit.id. |
-| clauseId | Clause the answer refers to. | UUID | Yes | FK → EvaluatedClause.id; from the same audit. |
-| text | User's answer, already masked. | String | Yes | 1 to 1000 characters; no NIF, IBAN or email (replaced by \*\*\*). |
-| dateTime | Date and time of the answer. | DateTime | Yes | ISO 8601 format. |
-| detectedDataTypes | Types of personal data masked. | String \[0..\*\] | No | Values: NIF, IBAN, email. |
+# Entidade / Classe: ExtratoLegal
 
-## EvaluatedClause
+Descrição: Extrato da base legal usado como referência de uma classificação.  
+Requisitos funcionais associados: RF02, RF06
 
-**Description:** Contract clause with its risk classification, explanation and possible re-evaluation.
+| **Atributo** | **Descrição**                                 | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação** |
+|--------------|-----------------------------------------------|-------------------|---------------------------|--------------------------------------|
+| id           | Identificador do extrato na base legal.       | String            | Sim                       | PK; único na base legal.             |
+| tipoContrato | Tipo de contrato a que o extrato se aplica.   | String            | Sim                       | FK → TipoContrato.codigo.            |
+| texto        | Texto do extrato legal.                       | String            | Sim                       | Não pode ser vazio.                  |
+| dataVersao   | Data da versão do extrato.                    | Date              | Sim                       | Formato AAAA-MM-DD.                  |
+| diploma      | Diploma do artigo.                            | String            | Sim                       | 1 a 100 caracteres.                  |
+| artigo       | Número do artigo.                             | String            | Sim                       | Formato "N.º"; único no diploma.     |
+| epigrafe     | Epígrafe do artigo.                           | String            | Sim                       | 1 a 150 caracteres.                  |
+| fonte        | Fonte, versão consolidada e data de consulta. | String            | Sim                       | Não vazia.                           |
 
-**Associated functional requirements:** RF04, RF05, RF06, RF07, RF08, RF09.1, RF09.2, RF11.1
+# Entidade / Classe: Minuta
 
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| id | Evaluated clause identifier. | UUID | Yes | PK; unique. |
-| auditId | Audit the clause belongs to. | UUID | Yes | FK → Audit.id. |
-| legalExcerptId | Legal excerpt on which the classification is based. | String | No | FK → LegalExcerpt.id; required if level ≠ no_basis; empty if level = no_basis. |
-| title | Clause name (e.g. deposit). | String | Yes | 1 to 100 characters. |
-| level | Risk level of the clause. | String | Yes | Values: green, yellow, red, no_basis. |
-| explanation | Explanation in plain language. | String | Yes | Cannot be empty. |
-| doNotUse | Indicates the user chose not to use the analysis. | Boolean | Yes | Default: false. |
-| addedInformation | Information given by the user in the re-evaluation. | String | No | 1 to 1000 characters; masked like the answers. |
-| reevaluationDate | Date and time of the last re-evaluation. | DateTime | No | Required if addedInformation exists. |
-| reevaluationSuggestions | Information the user could add to re-evaluate the clause, suggested by the GenAI. | String [0..3] | No | At most 3, each 1 to 120 characters; empty unless level is yellow or red. |
+Descrição: Texto gerado para pedir a alteração de cláusulas. Não é guardado no dispositivo, por isso não tem chave primária.  
+Requisitos funcionais associados: RF11.2, RF12.1, RF12.2
 
-## LegalExcerpt
+| **Atributo** | **Descrição**                  | **Tipo de dados** | **Obrigatório (Sim/Não)** | **Restrições / Regras de validação**                                                           |
+|--------------|--------------------------------|-------------------|---------------------------|------------------------------------------------------------------------------------------------|
+| formato      | Formato da minuta.             | String            | Sim                       | Valores: email, mensagem.                                                                      |
+| assunto      | Assunto da minuta.             | String            | Não                       | Só se formato = email; até 150 caracteres.                                                     |
+| texto        | Texto da minuta, editável.     | String            | Sim                       | Até 2000 caracteres (email) ou 700 (mensagem).                                                 |
+| clausulas    | Cláusulas incluídas na minuta. | UUID \[1..\*\]    | Sim                       | Ids de ClausulaAvaliada da mesma auditoria, com nivel = vermelho ou amarelo e naoUsar = falso. |
 
-**Description:** Excerpt from the legal base used as the reference for a classification.
+# Regras de Negócio e Integridade
 
-**Associated functional requirements:** RF02, RF06
+| **ID** | **Regra**                                                                                                                         | **Entidades envolvidas**                  |
+|--------|-----------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| RD-01  | Cada auditoria tem exatamente um tipo de contrato.                                                                                | Auditoria, TipoContrato                   |
+| RD-02  | Uma auditoria tem no máximo 12 respostas.                                                                                         | Auditoria, Resposta                       |
+| RD-03  | Nenhuma resposta ou informação adicional contém NIF, IBAN nem email.                                                              | Resposta, ClausulaAvaliada                |
+| RD-04  | Uma cláusula verde, amarela ou vermelha referencia um extrato legal existente; uma cláusula sem fundamento não referencia nenhum. | ClausulaAvaliada, ExtratoLegal            |
+| RD-05  | Uma minuta inclui pelo menos uma cláusula, todas da mesma auditoria, com nível vermelho ou amarelo e nenhuma marcada "não usar".  | Minuta, ClausulaAvaliada                  |
+| RD-06  | Eliminar uma auditoria elimina as suas respostas e cláusulas avaliadas.                                                           | Auditoria, Resposta, ClausulaAvaliada     |
+| RD-07  | Uma resposta e a cláusula a que se refere pertencem à mesma auditoria.                                                            | Resposta, ClausulaAvaliada, Auditoria     |
+| RD-08  | O extrato legal referenciado por uma cláusula é do mesmo tipo de contrato que a auditoria.                                        | ClausulaAvaliada, ExtratoLegal, Auditoria |
 
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| id | Excerpt identifier in the legal base. | String | Yes | PK; unique in the legal base. |
-| contractType | Contract type the excerpt applies to. | String | Yes | FK → ContractType.code. |
-| text | Text of the legal excerpt. | String | Yes | Cannot be empty. |
-| versionDate | Date of the excerpt version. | Date | Yes | YYYY-MM-DD format. |
-| diploma | Legal act the excerpt belongs to, shown with the legal reference. | String | Yes | 1 to 100 characters. |
-| artigo | Article number, shown with the legal reference. | String | Yes | Format "N.º" (e.g. "1038.º"); unique within the same diploma. |
-| epigrafe | Article heading, shown with the legal reference. | String | Yes | 1 to 150 characters; copied verbatim from the source. |
-| source | Source of the text, its consolidated version and the access date. | String | Yes | Cannot be empty; the access date uses the YYYY-MM-DD format. |
+## Correspondência com o código
 
-## Draft
+O código usa nomes em inglês para as coleções e os atributos. A correspondência é esta:
 
-**Description:** Text generated to request changes to clauses. It is not saved on the device, so it has no primary key.
-
-**Associated functional requirements:** RF11.2, RF12.1, RF12.2
-
-| **Attribute** | **Description** | **Data type** | **Required (Yes/No)** | **Constraints / Validation rules** |
-|---------------|-----------------|---------------|-----------------------|------------------------------------|
-| format | Draft format. | String | Yes | Values: email, message. |
-| subject | Draft subject. | String | No | Only if format = email; up to 150 characters. |
-| text | Draft text, editable. | String | Yes | Up to 2000 characters (email) or 700 (message). |
-| clauses | Clauses included in the draft. | UUID \[1..\*\] | Yes | EvaluatedClause ids from the same audit, with level = red or yellow and doNotUse = false. |
-
-**Business and Integrity Rules**
-
-| **ID** | **Rule** | **Entities involved** |
-|--------|----------|-----------------------|
-| RN-01 | Each audit has exactly one contract type. | Audit, ContractType |
-| RN-02 | An audit has at most 12 answers. | Audit, Answer |
-| RN-03 | An answer contains no NIF, IBAN or email. | Answer |
-| RN-04 | A green, yellow or red clause references an existing legal excerpt; a clause with no basis references none. | EvaluatedClause, LegalExcerpt |
-| RN-05 | A draft includes at least one clause, all from the same audit, with level red or yellow and none marked "do not use". | Draft, EvaluatedClause |
-| RN-06 | Deleting an audit deletes its answers and evaluated clauses. | Audit, Answer, EvaluatedClause |
-| RN-07 | An answer and the clause it refers to belong to the same audit. | Answer, EvaluatedClause, Audit |
-| RN-08 | The legal excerpt referenced by a clause is of the same contract type as the audit. | EvaluatedClause, LegalExcerpt, Audit |
-
-**Validation**
-
-- All Domain Model classes are documented.
-
-- All attributes have a defined data type.
-
-- Required fields are identified.
-
-- Primary and foreign keys are identified, where applicable.
-
-- Constraints and validation rules are documented.
-
-- The Class Diagram and the Data Dictionary are consistent.
+| Documento | Código (IndexedDB e `data/base-legal.json`) |
+|---|---|
+| TipoContrato (codigo, nome) | `contractTypes` (code, name) |
+| Auditoria (id, tipoContrato, titulo, dataInicio) | `audits` (id, contractType, title, startDate) |
+| Resposta (id, auditoriaId, clausulaId, texto, dataHora, tiposDadosDetetados) | `answers` (id, auditId, clauseId, text, dateTime, detectedDataTypes) |
+| ClausulaAvaliada (id, auditoriaId, extratoLegalId, titulo, nivel, explicacao, naoUsar, informacaoAcrescentada, dataReavaliacao, sugestoesReavaliacao) | `evaluatedClauses` (id, auditId, legalExcerptId, title, level, explanation, doNotUse, addedInformation, reevaluationDate, reevaluationSuggestions) |
+| ExtratoLegal (id, tipoContrato, texto, dataVersao, diploma, artigo, epigrafe, fonte) | `data/base-legal.json` (id, contractType, text, versionDate, diploma, artigo, epigrafe, source) |
+| Minuta (formato, assunto, texto, clausulas) | Só em memória, nos ecrãs E08 e E09; nunca guardada (DC-15) |

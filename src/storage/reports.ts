@@ -39,13 +39,13 @@ function validarClausula(c: EvaluatedClauseRecord, tipo: ContractType): void {
   exigir(texto(c.explanation, 1, Infinity), 'EvaluatedClause.explanation vazia');
   exigir(typeof c.doNotUse === 'boolean', 'EvaluatedClause.doNotUse');
   if (c.level === 'sem_fundamento') {
-    exigir(c.legalExcerptId === undefined, 'RN-04, DC-10: sem fundamento não tem referência');
+    exigir(c.legalExcerptId === undefined, 'RD-04, DC-10: sem fundamento não tem referência');
   } else {
-    exigir(referenciaLocalValida(c.legalExcerptId, tipo), 'RN-04, RN-08, DC-09: referência inexistente ou de outro tipo');
+    exigir(referenciaLocalValida(c.legalExcerptId, tipo), 'RD-04, RD-08, DC-09: referência inexistente ou de outro tipo');
   }
   if (c.addedInformation !== undefined) {
     exigir(texto(c.addedInformation, 1, 1000), 'EvaluatedClause.addedInformation (1 a 1000)');
-    exigir(!checkAndMaskSensitiveData(c.addedInformation).hasSensitiveData, 'RN-03: dados pessoais na informação acrescentada');
+    exigir(!checkAndMaskSensitiveData(c.addedInformation).hasSensitiveData, 'RD-03: dados pessoais na informação acrescentada');
     exigir(typeof c.reevaluationDate === 'string' && ISO.test(c.reevaluationDate), 'reevaluationDate obrigatória');
   }
   exigir(
@@ -56,24 +56,24 @@ function validarClausula(c: EvaluatedClauseRecord, tipo: ContractType): void {
   );
 }
 
-/** RN-01 to RN-04, RN-06 to RN-08 and DC-01 to DC-12, checked before saving and after reading. */
+/** RD-01 to RD-04, RD-06 to RD-08 and DC-01 to DC-12, checked before saving and after reading. */
 export function validarRegistos({ audit, answers, clauses }: RegistosRelatorio): void {
-  exigir(TIPOS_CONTRATO.some((t) => t.code === audit.contractType), 'RN-01, DC-01: tipo de contrato');
+  exigir(TIPOS_CONTRATO.some((t) => t.code === audit.contractType), 'RD-01, DC-01: tipo de contrato');
   exigir(texto(audit.id, 1, 64), 'Audit.id');
   exigir(texto(audit.title, 1, 100), 'Audit.title (1 a 100)');
   exigir(ISO.test(audit.startDate) && Date.parse(audit.startDate) <= Date.now() + 60_000, 'Audit.startDate');
-  exigir(answers.length <= MAX_RESPOSTAS, 'RN-02, DC-04: no máximo 12 respostas');
+  exigir(answers.length <= MAX_RESPOSTAS, 'RD-02, DC-04: no máximo 12 respostas');
   exigir(clauses.length >= 1, 'Audit tem pelo menos uma cláusula');
   const idsClausulas = new Set(clauses.map((c) => c.id));
   for (const c of clauses) {
-    exigir(c.auditId === audit.id, 'RN-07: cláusula de outra auditoria');
+    exigir(c.auditId === audit.id, 'RD-07: cláusula de outra auditoria');
     validarClausula(c, audit.contractType);
   }
   for (const a of answers) {
-    exigir(a.auditId === audit.id, 'RN-07: resposta de outra auditoria');
-    exigir(idsClausulas.has(a.clauseId), 'RN-07: resposta sem cláusula da mesma auditoria');
+    exigir(a.auditId === audit.id, 'RD-07: resposta de outra auditoria');
+    exigir(idsClausulas.has(a.clauseId), 'RD-07: resposta sem cláusula da mesma auditoria');
     exigir(texto(a.text, 1, 1000), 'DC-05: resposta vazia ou com mais de 1000 carateres');
-    exigir(!checkAndMaskSensitiveData(a.text).hasSensitiveData, 'RN-03, DC-06: resposta com NIF, IBAN ou email');
+    exigir(!checkAndMaskSensitiveData(a.text).hasSensitiveData, 'RD-03, DC-06: resposta com NIF, IBAN ou email');
     exigir(ISO.test(a.dateTime), 'Answer.dateTime');
     exigir(
       a.detectedDataTypes === undefined || a.detectedDataTypes.every((t) => TIPOS_DADOS.includes(t)),
@@ -238,7 +238,7 @@ export async function atualizarClausula(
   await Promise.all([tx.objectStore('evaluatedClauses').put(novo), tx.done]);
 }
 
-/** RF14.2, DR-17, RN-06, DC-16: deletes the audit with its answers and evaluated clauses, in one transaction. */
+/** RF14.2, DR-17, RD-06, DC-16: deletes the audit with its answers and evaluated clauses, in one transaction. */
 export async function eliminarRelatorio(id: string): Promise<void> {
   const bd = await abrirBD();
   const tx = bd.transaction(['audits', 'answers', 'evaluatedClauses'], 'readwrite');

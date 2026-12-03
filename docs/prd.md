@@ -1,118 +1,118 @@
 # Product Requirements Document (PRD)
 
-ByMyself · MVP · Version 1.0 · November 2026
+ByMyself · MVP · Versão 1.0 · Novembro de 2026
 
-Pedro Amorim (a2022157609) and Tomás Lopes (a2021117623)
+Pedro Amorim (a2022157609) e Tomás Lopes (a2021117623)
 
-## 1. Overview
+# 1. Visão geral
 
-| **Problem** | Young adults sign their first contracts without understanding the clauses and without the confidence to ask for changes. |
-|-------------|----------------------------------------------------------------------------------------------------------------------------|
-| **Solution** | An app that, through an interview guided by generative AI, classifies the risk of each clause based on Portuguese law, explains it in plain language and helps write a change request. |
-| **MVP goal** | Demonstrate the audit of a lease or employment contract, from start to risk report, with clause translation, draft and saved reports. |
+| **Problema**        | Os jovens adultos assinam os primeiros contratos sem perceber as cláusulas e sem coragem para pedir alterações.                                                                                           |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Solução**         | Uma app que, através de uma entrevista guiada por IA generativa, classifica o risco de cada cláusula com base na lei portuguesa, explica-a em linguagem simples e ajuda a redigir um pedido de alteração. |
+| **Objetivo do MVP** | Demonstrar a auditoria de um contrato de arrendamento ou de trabalho, do início ao relatório de risco, com tradução de cláusulas, minuta e relatórios guardados.                                          |
 
-## 2. Users
+# 2. Utilizadores
 
-| **Profile** | **Description** |
-|-------------|-----------------|
-| Primary persona: Tiago | 23 years old, about to rent their first flat and has 2 days to decide. |
-| Secondary persona: Marta | 22 years old, received their first employment contract. |
-| Anti-persona AP1: Rui Matos | Hurried user with low digital and legal literacy: gives vague answers, pastes personal data and over-trusts the traffic light. |
-| Anti-persona AP2: Bruno Faria | Malicious or abusive user: tries to manipulate the GenAI, automate requests and use the AI for purposes unrelated to contracts. |
+| **Perfil**                   | **Descrição**                                                                                                                       |
+|------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| Persona primária: Tiago      | 23 anos, vai arrendar o primeiro apartamento e tem 2 dias para decidir.                                                             |
+| Persona secundária: Marta    | 22 anos, recebeu o primeiro contrato de trabalho.                                                                                   |
+| Antipersona AP1: Rui Matos   | Utilizador apressado com pouca literacia digital e legal: dá respostas vagas, cola dados pessoais e confia demais no semáforo.      |
+| Antipersona AP2: Bruno Faria | Utilizador malicioso ou abusivo: tenta manipular a IAG, automatizar pedidos e usar a IA para fins que nada têm a ver com contratos. |
 
-## 3. Goals and success metrics
+# 3. Objetivos e métricas de sucesso
 
-| **ID** | **Goal** | **Metric** |
-|--------|----------|------------|
-| OBJ01 | Help identify risky clauses | Report with level per clause in less than 30 s (NFR-01) |
-| OBJ02 | Make the contract understandable | ≥ 80% of users explain a clause in their own words (NFR-03) |
-| OBJ03 | Support communicating objections | Draft generated in less than 20 s, with tone rated ≥ 4/5 (NFR-22) |
-| OBJ04 | Ground the analysis in the law | 100% of classifications with an existing legal reference (NFR-04) |
-| OBJ05 | Minimise data retention | 0 user data on the server (NFR-05, NFR-12) |
+| **ID** | **Objetivo**                            | **Métrica**                                                             |
+|--------|-----------------------------------------|-------------------------------------------------------------------------|
+| OBJ01  | Ajudar a identificar cláusulas de risco | Relatório com nível por cláusula em menos de 30 s (NFR-01)              |
+| OBJ02  | Tornar o contrato compreensível         | ≥ 80% dos utilizadores explicam uma cláusula por palavras suas (NFR-03) |
+| OBJ03  | Apoiar a comunicação de contestação     | Minuta gerada em menos de 20 s, com tom avaliado ≥ 4/5 (NFR-22)         |
+| OBJ04  | Fundamentar a análise na lei            | 100% das classificações com referência legal existente (NFR-04)         |
+| OBJ05  | Minimizar a retenção de dados           | 0 dados do utilizador no servidor (NFR-05, NFR-12)                      |
 
-## 4. Scope
+# 4. Âmbito
 
-| **Included in the MVP** | F01 Contract type, F02 Dynamic interview, F03 Traffic-light report, F04 Legal grounding, F05 Re-evaluate clause, F06 Translate clause, F07 Communication draft, F08 Saved reports. |
-|-------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Out of the MVP** | Conversation simulator (F09), contract upload, user accounts, sending the draft through the app, other contract types. |
+| **Incluído no MVP** | F01 Tipo de contrato, F02 Entrevista dinâmica, F03 Relatório em semáforo, F04 Fundamentação legal, F05 Reavaliar cláusula, F06 Traduzir cláusula, F07 Minuta de comunicação, F08 Relatórios guardados. |
+|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Fora do MVP**     | Simulador de conversas (F09), carregamento do contrato, contas de utilizador, envio da minuta pela app, outros tipos de contrato.                                                                      |
 
-## 5. Functional requirements and tasks
+# 5. Requisitos funcionais e tarefas
 
-| **Feature** | **User request** | **Tasks (requirements)** | **Priority** |
-|-------------|------------------|--------------------------|--------------|
-| Contract audit | As a young person, I want to be guided by questions to understand the risks in my contract. | RF01, RF02, RF03.1, RF03.2, RF04 to RF08, RF13, RF15.1, RF15.2, RF16.1 to RF16.3 | High |
-| Re-evaluation | As a young person, I want to correct a classification when my description was incomplete. | RF09.1, RF09.2 | Medium |
-| Clause translation | As a young person, I want to understand a clause without doing the full audit. | RF10 | Medium |
-| Draft | As a young person, I want a ready-made text to request changes from the landlord or employer. | RF11.1, RF11.2, RF12.1 to RF12.3 | Medium |
-| Saved reports | As a young person, I want to look at a previous analysis again. | RF14.1, RF14.2 | Medium |
+| **Feature**           | **Pedido do utilizador**                                                                 | **Tarefas (requisitos)**                                                       | **Prioridade** |
+|-----------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|----------------|
+| Auditoria de contrato | Como jovem, quero ser guiado por perguntas para perceber os riscos do meu contrato.      | RF01, RF02, RF03.1, RF03.2, RF04 a RF08, RF13, RF15.1, RF15.2, RF16.1 a RF16.3 | Alta           |
+| Reavaliação           | Como jovem, quero corrigir uma classificação quando a minha descrição estava incompleta. | RF09.1, RF09.2                                                                 | Média          |
+| Tradução de cláusula  | Como jovem, quero perceber uma cláusula sem fazer a auditoria completa.                  | RF10                                                                           | Média          |
+| Minuta                | Como jovem, quero um texto pronto para pedir alterações ao senhorio ou ao empregador.    | RF11.1, RF11.2, RF12.1 a RF12.3                                                | Média          |
+| Relatórios guardados  | Como jovem, quero voltar a consultar uma análise anterior.                               | RF14.1, RF14.2                                                                 | Média          |
 
-*The description of each requirement is in the SRS (Class 09).*
+*A descrição de cada requisito está no SRS (Aula 09).*
 
-## 6. Non-functional requirements
+# 6. Requisitos não funcionais
 
-| **Category** | **Main NFR** |
-|--------------|--------------|
-| Performance | Question in less than 15 s and report in less than 30 s, in 95% of requests (NFR-01). |
-| Security | GenAI key only on the server, TLS 1.2 or higher, protection against prompt injection, draft never sent by the app (NFR-08, NFR-09, NFR-18, NFR-23). |
-| Usability | ≥ 80% complete without help in 10 min; legal notice and AI identified; WCAG 2.2 AA (NFR-02, NFR-03, NFR-11, NFR-13, NFR-15). |
-| Availability | 99.5% per month; 20 s timeout; failure alerts (NFR-10, NFR-16, NFR-20). |
-| Reliability | 100% of classifications with a legal reference; validated responses; legal base reviewed every 6 months (NFR-04, NFR-07, NFR-14). |
-| Scalability | 500 concurrent audits; 12 requests per interview; 30 requests per minute (NFR-06, NFR-17, NFR-19). |
-| Privacy | 0 NIF, IBAN or email sent to the GenAI; 0 user data on the server (NFR-05, NFR-12). |
+| **Categoria**   | **Principais NFR**                                                                                                                                  |
+|-----------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Performance     | Pergunta em menos de 15 s, relatório em menos de 30 s e minuta em menos de 20 s, em 95% dos pedidos (NFR-01).                                       |
+| Segurança       | Chave da IAG só no servidor, TLS 1.2 ou superior, proteção contra prompt injection, minuta nunca enviada pela app (NFR-08, NFR-09, NFR-18, NFR-23). |
+| Usabilidade     | ≥ 80% concluem sem ajuda em 10 min; aviso legal e IA identificada; WCAG 2.2 AA (NFR-02, NFR-03, NFR-11, NFR-13, NFR-15).                            |
+| Disponibilidade | 99,5% por mês; timeout de 20 s; alertas de falha; relatórios abrem sem ligação (NFR-10, NFR-16, NFR-20, NFR-26).                                    |
+| Fiabilidade     | 100% das classificações com referência legal; respostas validadas; base legal revista a cada 6 meses (NFR-04, NFR-07, NFR-14).                      |
+| Escalabilidade  | 500 auditorias simultâneas; 12 pedidos por entrevista; 30 pedidos por minuto por endereço IP (NFR-06, NFR-17, NFR-19).                              |
+| Privacidade     | 0 NIF, IBAN ou email enviados à IAG; 0 dados do utilizador no servidor (NFR-05, NFR-12).                                                            |
 
-*The full list, with the originating stakeholders, is in the Non-Functional Requirements document (Lab 11).*
+*A lista completa, com os stakeholders de origem, está no documento de Requisitos Não Funcionais (Lab 11).*
 
-## 7. UX principles
+# 7. Princípios de UX
 
-| **Principle** | **How it is reflected in ByMyself** |
-|---------------|-------------------------------------|
-| Try without signing up | There are no accounts: the audit starts on the home screen and reports stay on the device. |
-| Real-time personalisation | The interview adapts the questions to the contract type and to previous answers. |
-| AI-suggested actions | Quick replies for each question, information suggestions for re-evaluation and a possible resolution in the translation. |
-| Predictive interfaces | In the draft, yellow and red clauses come pre-selected. Clauses with insufficient grounds are shown disabled, with a short note, because they have no legal reference to cite (NFR-21). |
-| Help always available | The "I don't understand" button explains each question with an example. |
-| Collect feedback | On each clause and on the draft, the question "Was this explanation helpful?" (yes/no). Not yet in the prototype. |
-| Transparency and control over AI | Each classification shows the legal reference and the answer it was based on; the user can re-evaluate or not use the analysis. |
+| **Princípio**                       | **Como se reflete no ByMyself**                                                                                                |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Experimentar sem registo            | Não há contas: a auditoria começa no ecrã inicial e os relatórios ficam no dispositivo.                                        |
+| Personalização em tempo real        | A entrevista adapta as perguntas ao tipo de contrato e às respostas anteriores.                                                |
+| Ações sugeridas por IA              | Respostas rápidas em cada pergunta, sugestões de informação para a reavaliação e uma possível resolução na tradução.           |
+| Interfaces preditivas               | Na minuta, as cláusulas vermelhas e amarelas vêm já selecionadas; só estas podem entrar na minuta.                             |
+| Ajuda sempre disponível             | O botão "Não percebi" explica cada pergunta com um exemplo.                                                                    |
+| Recolher feedback                   | Em cada cláusula e na minuta, a pergunta "Esta explicação foi útil?" (sim/não). Ainda não existe no protótipo.                 |
+| Transparência e controlo sobre a IA | Cada classificação mostra a referência legal e a resposta em que se baseou; o utilizador pode reavaliar ou não usar a análise. |
 
-## 8. Risks
+# 8. Riscos
 
-| **ID** | **Risk** | **Probability** | **Impact** | **Mitigation** |
-|--------|----------|-----------------|------------|----------------|
-| R01 | Exposure of personal data to the GenAI (AP1) | High | High | Masking with confirmation |
-| R02 | Wrong classification due to vague answers (AP1) | High | Medium | Yellow with what to confirm, and re-evaluation |
-| R03 | Wrong decision from over-trusting the result (AP1) | Medium | High | Legal notice on all results |
-| R06 | Responses manipulated by prompt injection (AP2) | Medium | High | Text as data and validated output |
-| R07 | Costs and unavailability from mass requests (AP2) | Medium | High | Requests-per-minute limit |
-| R08 | Misuse of the GenAI key (AP2) | Medium | High | Key only on the server |
+| **ID** | **Risco**                                             | **Probabilidade** | **Impacto** | **Mitigação**                                                 |
+|--------|-------------------------------------------------------|-------------------|-------------|---------------------------------------------------------------|
+| R01    | Exposição de dados pessoais à IAG (AP1)               | Alta              | Alto        | Mascaramento com confirmação                                  |
+| R02    | Classificação errada por respostas vagas (AP1)        | Alta              | Médio       | Amarelo com o que confirmar (ou sem fundamento) e reavaliação |
+| R03    | Decisão errada por confiar demais no resultado (AP1)  | Média             | Alto        | Aviso legal em todos os resultados                            |
+| R06    | Respostas manipuladas por prompt injection (AP2)      | Média             | Alto        | Texto como dados e saída validada                             |
+| R07    | Custos e indisponibilidade por pedidos em massa (AP2) | Média             | Alto        | Limite de pedidos por minuto                                  |
+| R08    | Uso indevido da chave da IAG (AP2)                    | Média             | Alto        | Chave só no servidor                                          |
 
-*The full analysis (R01 to R09) is in the Non-Functional Requirements document.*
+*A análise completa (R01 a R09) está no documento de Requisitos Não Funcionais.*
 
-## 9. Acceptance and validation criteria
+# 9. Critérios de aceitação e validação
 
-- Audit: given the user answered all questions, when the interview ends, then they see the report in less than 30 s with level, explanation, legal reference and notice.
+- Auditoria: dado que o utilizador respondeu a todas as perguntas, quando termina a entrevista, então vê em menos de 30 s o relatório com nível, explicação, referência legal e aviso.
 
-- Insufficient grounds: given the legal base does not cover a clause, when the report is generated, then the clause appears as "Insufficient grounds", with no colour.
+- Sem fundamento: dado que a base legal não cobre uma cláusula, quando o relatório é gerado, então a cláusula aparece como "Sem fundamento suficiente", sem cor.
 
-- Privacy: given an answer contains a NIF, when it is sent, then the system shows the masked text and only sends it after confirmation.
+- Privacidade: dado que uma resposta tem um NIF, quando é enviada, então o sistema mostra o texto mascarado e só o envia após confirmação.
 
-- Draft: given there are selected clauses, when the user generates the draft, then they receive an editable text that the app does not send.
+- Minuta: dado que há cláusulas selecionadas, quando o utilizador gera a minuta, então recebe um texto editável que a app não envia.
 
-**Validation**
+**Validação:**
 
-| **Method** | **What it validates** |
-|------------|-----------------------|
-| Acceptance tests on the prototype (T01 to T29) | Functional requirements and business rules |
-| Usability test with 5 young people (Script A) | NFR-02, NFR-03 and UX principles |
-| Test with 20 answers containing personal data | NFR-05 |
-| Code review | NFR-08, NFR-09 |
-| Panel of 3 landlords or agents | NFR-22 |
+| **Método**                                   | **O que valida**                          |
+|----------------------------------------------|-------------------------------------------|
+| Testes de aceitação no protótipo (T01 a T29) | Requisitos funcionais e regras de negócio |
+| Teste de usabilidade com 5 participantes     | NFR-02, NFR-03 e princípios de UX         |
+| Teste com 20 respostas com dados pessoais    | NFR-05                                    |
+| Revisão de código                            | NFR-08, NFR-09                            |
+| Painel de 3 senhorios ou agentes             | NFR-22                                    |
 
-## 10. Open questions and proposed resolutions
+# 10. Questões em aberto e propostas de resolução
 
-| **Question** | **Proposal** |
-|--------------|--------------|
-| Source, format and updating of the legal base | Use the consolidated legislation published in the Diário da República (urban lease regime and Labour Code). Store one excerpt per article, with identifier, contract type, text, version date and link to the source. Curation is done by the team and reviewed by a partner lawyer (for example, from a Law faculty or student association). The review is every six months (NFR-14) or whenever legislation changes, and each report records the version of the legal base used. |
-| GDPR data processing requirements beyond masking | Data processing agreement with the GenAI provider, with servers in the EU and no retention or use of requests for training. Privacy notice on first use. Detection of proper names as well, to protect third parties (landlord, employer). Simplified impact assessment, since AI and contractual information are involved. Local reports can be deleted at any time (RF14.2). |
-| GenAI model to use and cost per audit | Compare 2 or 3 models (including Gemini, already used in AI Studio) with 20 test clauses, measuring accuracy against a lawyer, quality in European Portuguese, JSON output, response time and cost. Cost per audit = about 13 requests (12 questions and the report) × tokens per request × model price. To reduce costs, use a smaller model for the questions and a larger one for classification, behind a layer that allows switching providers. |
+| **Questão**                                                | **Proposta**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Fonte, formato e atualização da base legal                 | Usar a legislação consolidada publicada no Diário da República (regime do arrendamento urbano e Código do Trabalho). Guardar um extrato por artigo, com identificador, tipo de contrato, texto, data de versão e ligação à fonte. A curadoria é feita pela equipa e revista por um jurista parceiro (por exemplo, de uma faculdade de Direito ou associação de estudantes). A revisão é semestral (NFR-14) ou quando houver alteração legislativa, e cada relatório regista a versão da base legal usada. |
+| Tratamento de dados exigido pelo RGPD além do mascaramento | Acordo de tratamento de dados com o fornecedor da IAG, com servidores na UE e sem retenção nem uso dos pedidos para treino. Aviso de privacidade no primeiro uso. Deteção também de nomes próprios, para proteger terceiros (senhorio, empregador). Avaliação de impacto simplificada, por haver IA e informação contratual. Os relatórios locais podem ser eliminados a qualquer momento (RF14.2).                                                                                                       |
+| Modelo de IAG a usar e custo por auditoria                 | Decidido na implementação: Gemini 3.5 Flash-Lite, com o nome do modelo fixo (nunca um alias "-latest"). O Gemini 3.8 Flash foi testado e rejeitado por indisponibilidade por sobrecarga. Custo por auditoria = cerca de 13 pedidos (12 perguntas e o relatório) × tokens por pedido × preço do modelo. A chamada à IAG está isolada na API ByMyself, o que permite trocar de fornecedor.                                                                                                                  |
 
-The limit of 12 questions per interview is settled (NFR-06).
+O limite de 12 perguntas por entrevista fica decidido (NFR-06).

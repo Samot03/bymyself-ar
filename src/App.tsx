@@ -177,7 +177,7 @@ export default function App() {
     setCurrentScreen('E06');
   };
 
-  // RF14.2, DR-17, RN-06: delete the audit with its answers and clauses (confirmation in E10)
+  // RF14.2, DR-17, RD-06: delete the audit with its answers and clauses (confirmation in E10)
   const handleDeleteReport = async (id: string) => {
     try {
       await eliminarRelatorio(id);

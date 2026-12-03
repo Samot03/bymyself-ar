@@ -1,6 +1,6 @@
 // Generates src/data/referenciasLegais.json from data/base-legal.json (npm run gerar:referencias).
 // The app gets only id, contractType, diploma, artigo and epigrafe, so it can show references offline
-// (RF06, RNF02) and check them (RN-04, RN-08). The article text stays on the server.
+// (RF06, RNF02) and check them (RD-04, RD-08). The article text stays on the server.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

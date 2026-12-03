@@ -71,7 +71,7 @@ describe('Saving and reading (RF13, DR-11, DR-16)', () => {
       excluded: false,
       reevaluated: false,
     });
-    // RN-07: each answer is linked to its clause; RF08 shows them
+    // RD-07: each answer is linked to its clause; RF08 shows them
     expect(r.clauses[0].baseAnswers!.map((a) => a.resposta)).toEqual(['Pediram 4 rendas', 'NIF ***']);
     expect(r.clauses[1]).toMatchObject({ riskLevel: 'sem_fundamento', reference: null, baseAnswers: [{ resposta: 'O inquilino' }] });
     expect(await contar('answers')).toBe(3);
@@ -118,23 +118,23 @@ describe('Saving and reading (RF13, DR-11, DR-16)', () => {
   });
 });
 
-describe('Data rules checked before saving (RN-01 to RN-04, RN-07)', () => {
+describe('Data rules checked before saving (RD-01 to RD-04, RD-07)', () => {
   const alterar = (f: (r: RegistosRelatorio) => void) => {
     const { registos } = novoRelatorio();
     f(registos);
     return guardarRelatorio(registos);
   };
   it.each<[string, (r: RegistosRelatorio) => void]>([
-    ['RN-01: unknown contract type', (r) => ((r.audit as { contractType: string }).contractType = 'lease')],
-    ['RN-02: more than 12 answers', (r) => (r.answers = Array.from({ length: 13 }, (_, i) => ({ ...r.answers[0], id: `a${i}` })))],
-    ['RN-03: an answer with a NIF', (r) => (r.answers[0].text = 'O meu NIF é 123456789')],
-    ['RN-03: an answer with an email', (r) => (r.answers[0].text = 'ana@exemplo.pt')],
-    ['RN-04: a red clause without reference', (r) => delete r.clauses[0].legalExcerptId],
-    ['RN-04: a reference that does not exist', (r) => (r.clauses[0].legalExcerptId = 'CC-9999')],
-    ['RN-08: a reference of the other contract type', (r) => (r.clauses[0].legalExcerptId = 'CT-111')],
+    ['RD-01: unknown contract type', (r) => ((r.audit as { contractType: string }).contractType = 'lease')],
+    ['RD-02: more than 12 answers', (r) => (r.answers = Array.from({ length: 13 }, (_, i) => ({ ...r.answers[0], id: `a${i}` })))],
+    ['RD-03: an answer with a NIF', (r) => (r.answers[0].text = 'O meu NIF é 123456789')],
+    ['RD-03: an answer with an email', (r) => (r.answers[0].text = 'ana@exemplo.pt')],
+    ['RD-04: a red clause without reference', (r) => delete r.clauses[0].legalExcerptId],
+    ['RD-04: a reference that does not exist', (r) => (r.clauses[0].legalExcerptId = 'CC-9999')],
+    ['RD-08: a reference of the other contract type', (r) => (r.clauses[0].legalExcerptId = 'CT-111')],
     ['DC-10: sem_fundamento with a reference', (r) => (r.clauses[1].legalExcerptId = 'CC-1074')],
     ['DC-08: an invalid level', (r) => ((r.clauses[0] as { level: string }).level = 'laranja')],
-    ['RN-07: an answer linked to a clause of another audit', (r) => (r.answers[0].clauseId = 'outra')],
+    ['RD-07: an answer linked to a clause of another audit', (r) => (r.answers[0].clauseId = 'outra')],
     ['DC-05: an empty answer', (r) => (r.answers[0].text = '  ')],
     ['title over 100 characters', (r) => (r.clauses[0].title = 'x'.repeat(101))],
     ['more than 3 suggestions', (r) => (r.clauses[0].reevaluationSuggestions = ['a', 'b', 'c', 'd'])],
@@ -189,9 +189,9 @@ describe('Updating a saved clause (RF09.1, RF09.2, DR-09, DR-10)', () => {
   });
 
   it.each<[string, object]>([
-    ['RN-04: a level without reference', { level: 'amarelo', legalExcerptId: undefined }],
-    ['RN-08: a reference of the other type', { legalExcerptId: 'CT-112' }],
-    ['RN-03: added information with personal data', { addedInformation: 'IBAN PT50000201231234567890155', reevaluationDate: AGORA }],
+    ['RD-04: a level without reference', { level: 'amarelo', legalExcerptId: undefined }],
+    ['RD-08: a reference of the other type', { legalExcerptId: 'CT-112' }],
+    ['RD-03: added information with personal data', { addedInformation: 'IBAN PT50000201231234567890155', reevaluationDate: AGORA }],
     ['added information without a date', { addedInformation: 'Algo novo' }],
   ])('rejects %s and keeps the saved clause', async (_, campos) => {
     const r = await guardado();
@@ -200,7 +200,7 @@ describe('Updating a saved clause (RF09.1, RF09.2, DR-09, DR-10)', () => {
   });
 });
 
-describe('Deleting (RF14.2, DR-17, RN-06, DC-16)', () => {
+describe('Deleting (RF14.2, DR-17, RD-06, DC-16)', () => {
   it('deletes the audit with all its answers and clauses, and only those', async () => {
     await guardarRelatorio(novoRelatorio('apagar').registos);
     await guardarRelatorio(novoRelatorio('manter').registos);

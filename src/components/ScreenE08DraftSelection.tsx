@@ -23,7 +23,7 @@ export const ScreenE08DraftSelection: React.FC<ScreenE08DraftSelectionProps> = (
   onBack,
   onDraftGenerated,
 }) => {
-  // RF11.1, RN-05, DC-13: only red and yellow clauses can enter the draft; they come pre-selected (PRD 7).
+  // RF11.1, RD-05, DC-13: only red and yellow clauses can enter the draft; they come pre-selected (PRD 7).
   // Green clauses have nothing to change; sem_fundamento clauses have no legal reference to cite (NFR-21).
   const activeClauses = report.clauses.filter((c) => !c.excluded);
   const isUnavailable = (clause: Clause) => clause.riskLevel !== 'vermelho' && clause.riskLevel !== 'amarelo';

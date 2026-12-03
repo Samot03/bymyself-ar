@@ -3,6 +3,8 @@
 ByMyself is an app that helps young adults (18 to 28) understand and negotiate their first rental and employment contracts. Through an interview guided by Generative AI, the app rates the risk of each clause based on Portuguese law, explains it in plain language and helps the user write a request to change it.
 
 
+**Demo:** [bymyself-ar.onrender.com](https://bymyself-ar.onrender.com/)
+
 > This is an academic prototype. Results are for information only and do not replace legal advice.
 
 ## Course context
@@ -108,11 +110,13 @@ After the first visit, a service worker keeps the app's files on the device so s
 | Requirement | What is missing |
 |---|---|
 | NFR-20 | Alert when the API error rate exceeds 5% in 5 minutes. API errors are logged without user content, but no alert is raised. |
+| PRD, UX principle "Collect feedback" | The "Esta explicação foi útil?" question is not implemented. |
+| Legal base version | Each excerpt has a version date, but the saved report does not record which legal base version it used. |
 
 ## Repository structure
 
 ```text
-docs/         Specification (SRS, domain model, data dictionary, NFR, PRD)
+docs/         Specification (SRS, use cases, data requirements, domain model, data dictionary, NFR and anti-personas, PRD), in Portuguese
 legislacao/   Civil Code and Labour Code (consolidated versions)
 data/         Legal base used by the AI
 src/          App (React): screens, API client, on-device storage (IndexedDB)

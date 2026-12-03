@@ -16,7 +16,7 @@ export function newAuditId(): string {
 
 /**
  * The API returns one clause per group of answers, in the order of agruparPorClausula (SRS 5.3), so
- * clause i is based on group i. Each answer is linked to its clause (RN-07, Answer.clauseId).
+ * clause i is based on group i. Each answer is linked to its clause (RD-07, Answer.clauseId).
  */
 export function buildReport(
   audit: { id: string; contractType: ContractType; startDate: string },

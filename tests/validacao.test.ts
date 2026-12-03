@@ -28,7 +28,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Base legal (DR-03, RN-08)', () => {
+describe('Base legal (DR-03, RD-08)', () => {
   it('only returns extracts of the chosen contract type', () => {
     expect(obterExcertos('arrendamento')).toHaveLength(12);
     expect(obterExcertos('trabalho')).toHaveLength(21);
@@ -137,12 +137,12 @@ describe('Requests from the app (DC-04, DC-05, RNF08)', () => {
     expect(pedidoRelatorio.safeParse({ tipoContrato: 'arrendamento', clausulas: [c('A', 1), c('a', 1)] }).success).toBe(false);
     expect(pedidoRelatorio.safeParse({ tipoContrato: 'arrendamento', clausulas: [c('A', 6), c('B', 6)] }).success).toBe(true);
   });
-  it('draft: checks the references of the selected clauses (SRS 5.6, DC-09, DC-13, RN-08)', () => {
+  it('draft: checks the references of the selected clauses (SRS 5.6, DC-09, DC-13, RD-08)', () => {
     const cl = (nivel: string, referenciaId: string | null) => ({ titulo: 'Caução', nivel, explicacao: 'x', referenciaId });
     const pedido = (clausulas: object[]) => ({ tipoContrato: 'arrendamento', formato: 'email', clausulas });
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', 'CC-1076')])).success).toBe(true);
     expect(pedidoMinuta.safeParse(pedido([cl('amarelo', 'CC-1076')])).success).toBe(true);
-    expect(pedidoMinuta.safeParse(pedido([cl('verde', 'CC-1076')])).success).toBe(false); // RF11.1, RN-05
+    expect(pedidoMinuta.safeParse(pedido([cl('verde', 'CC-1076')])).success).toBe(false); // RF11.1, RD-05
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', 'CC-1076'), cl('verde', 'CC-1076')])).success).toBe(false);
     expect(pedidoMinuta.safeParse(pedido([])).success).toBe(false);
     expect(pedidoMinuta.safeParse(pedido([cl('vermelho', null)])).success).toBe(false);

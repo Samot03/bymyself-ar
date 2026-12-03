@@ -78,12 +78,12 @@ export const pedidoMinuta = z
     formato: z.enum(['email', 'mensagem']), // RF11.2
     clausulas: z
       .array(z.object({ titulo: nomeClausula, nivel, explicacao: textoGerado, referenciaId: z.string() }))
-      .min(1) // RN-05, DC-13
+      .min(1) // RD-05, DC-13
       .max(MAX_PERGUNTAS),
   })
   .superRefine((p, ctx) => {
-    // RF11.1, RN-05, DC-13: only vermelho and amarelo clauses enter a draft.
-    // SRS 5.6 checkReferences; NFR-21: every clause in a draft cites its legal reference. DC-09, RN-08.
+    // RF11.1, RD-05, DC-13: only vermelho and amarelo clauses enter a draft.
+    // SRS 5.6 checkReferences; NFR-21: every clause in a draft cites its legal reference. DC-09, RD-08.
     p.clausulas.forEach((c, i) => {
       if (c.nivel !== 'vermelho' && c.nivel !== 'amarelo')
         ctx.addIssue({ code: 'custom', path: ['clausulas', i, 'nivel'], message: 'Só cláusulas vermelhas ou amarelas entram na minuta' });
@@ -208,7 +208,7 @@ export interface Classificacao {
 }
 
 /**
- * RF07, RNF06, NFR-04, DC-09, DC-10, RN-08: a clause keeps its level only if the level is
+ * RF07, RNF06, NFR-04, DC-09, DC-10, RD-08: a clause keeps its level only if the level is
  * verde/amarelo/vermelho and the reference exists in the legal base for the same contract type.
  * Otherwise it becomes sem_fundamento, with no reference.
  */

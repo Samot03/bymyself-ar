@@ -217,7 +217,7 @@ describe('POST /api/relatorio/reavaliar (SRS 5.4)', () => {
     expect(r.body).toMatchObject({ titulo: 'Caução', nivel: 'verde', referencia: { id: 'CC-1076' } });
     expect(t.pedidos[0].conteudo).toContain('O senhorio aceitou 2 meses de renda');
   });
-  it('a reference of the other contract type becomes sem_fundamento (RN-08)', async () => {
+  it('a reference of the other contract type becomes sem_fundamento (RD-08)', async () => {
     const t = app([{ nivel: 'verde', explicacao: 'x', referenciaId: 'CT-111' }]);
     const r = await request(t.app).post(url).send(pedido);
     expect(r.body).toMatchObject({ nivel: 'sem_fundamento', referencia: null });
@@ -372,7 +372,7 @@ describe('POST /api/minuta (SRS 5.6)', () => {
     expect(r.status).toBe(400);
     expect(t.pedidos).toHaveLength(0);
   });
-  it('400 without calling the model when a green clause is included (RF11.1, RN-05, DC-13)', async () => {
+  it('400 without calling the model when a green clause is included (RF11.1, RD-05, DC-13)', async () => {
     const t = app([]);
     const r = await request(t.app)
       .post(url)

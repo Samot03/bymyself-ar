@@ -1,4 +1,4 @@
-// Legal base (data/base-legal.json): DR-03, DC-03, RN04, RN-04, RN-08.
+// Legal base (data/base-legal.json): DR-03, DC-03, RN04, RD-04, RD-08.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -33,7 +33,7 @@ export function obterExcertos(tipo: TipoContrato): ExcertoLegal[] {
   return excertos.filter((e) => e.contractType === tipo);
 }
 
-/** A reference is valid only if it exists and belongs to the same contract type (RN-04, RN-08). */
+/** A reference is valid only if it exists and belongs to the same contract type (RD-04, RD-08). */
 export function referenciaValida(id: unknown, tipo: TipoContrato): boolean {
   return typeof id === 'string' && porId.get(id)?.contractType === tipo;
 }
